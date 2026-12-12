@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "last_updated": "2026-11-26T02:11:15.848241-08:00",
+    "last_updated": "2026-12-12T08:13:25.541958-08:00",
     "username": "sugarsmax",
-    "total_discoveries": 723,
+    "total_discoveries": 729,
     "total_graduated": 45
   },
   "catalog": {
@@ -560,13 +560,13 @@
     "víkingur ólafsson": {
       "artist": "Víkingur Ólafsson",
       "first_discovered": "20 Feb 2026, 15:55",
-      "last_listened": "11 Nov 2026, 17:39",
-      "track": "J.S. Bach: Nun komm der Heiden Heiland, Chorale Prelude BWV 659 (Transcr. by Ferruccio Busoni)",
+      "last_listened": "11 Dec 2026, 17:07",
+      "track": "Cimarosa: Sonata No. 55 in A Minor (Arr. Ólafsson)",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/V%C3%ADkingur%20%C3%93lafsson",
-      "track_url": "https://www.last.fm/music/V%C3%ADkingur+%C3%93lafsson/_/J.S.+Bach:+Nun+komm+der+Heiden+Heiland%2C+Chorale+Prelude+BWV+659+%28Transcr.+by+Ferruccio+Busoni%29",
+      "track_url": "https://www.last.fm/music/V%C3%ADkingur+%C3%93lafsson/_/Cimarosa:+Sonata+No.+55+in+A+Minor+%28Arr.+%C3%93lafsson%29",
       "graduated": true,
       "graduated_date": "2026-02-26T20:03:59.474062-08:00",
-      "album": "Johann Sebastian Bach"
+      "album": "Mozart & Contemporaries"
     },
     "andrás schiff": {
       "artist": "András Schiff",
@@ -6692,7 +6692,7 @@
     "dj kool": {
       "artist": "DJ Kool",
       "first_discovered": "09 Nov 2026, 16:59",
-      "last_listened": "11 Nov 2026, 15:03",
+      "last_listened": "11 Dec 2026, 16:23",
       "track": "Let Me Clear My Throat (Old School Reunion Remix '96)",
       "album": "Let Me Clear My Throat",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/DJ%20Kool",
@@ -6812,11 +6812,11 @@
     "ricky force": {
       "artist": "Ricky Force",
       "first_discovered": "12 Nov 2026, 17:17",
-      "last_listened": "16 Nov 2026, 16:44",
-      "track": "Mardi Gras",
-      "album": "SAFE.RAVER 002",
+      "last_listened": "11 Dec 2026, 18:04",
+      "track": "Firehouse Skank",
+      "album": "Neuroplasticity EP",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Ricky%20Force",
-      "track_url": "https://www.last.fm/music/Ricky+Force/_/Mardi+Gras",
+      "track_url": "https://www.last.fm/music/Ricky+Force/_/Firehouse+Skank",
       "graduated": false
     },
     "wagz": {
@@ -6832,11 +6832,11 @@
     "magenta": {
       "artist": "Magenta",
       "first_discovered": "12 Nov 2026, 17:02",
-      "last_listened": "12 Nov 2026, 17:02",
-      "track": "360 Kickflip",
+      "last_listened": "11 Dec 2026, 17:41",
+      "track": "Horror Show",
       "album": "360 Kickflip EP",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta",
-      "track_url": "https://www.last.fm/music/Magenta/_/360+Kickflip",
+      "track_url": "https://www.last.fm/music/Magenta/_/Horror+Show",
       "graduated": false
     },
     "dynamite mc": {
@@ -6912,7 +6912,7 @@
     "cøntra, saturna": {
       "artist": "CØNTRA, Saturna",
       "first_discovered": "16 Nov 2026, 17:38",
-      "last_listened": "16 Nov 2026, 17:38",
+      "last_listened": "11 Dec 2026, 17:54",
       "track": "Evoke",
       "album": "What I Can Do",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/C%C3%98NTRA%2C%20Saturna",
@@ -7127,6 +7127,66 @@
       "album": "Chopin: Ballades; Etudes; Barcarolle; Berceuse",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Anatol%20Ugorski",
       "track_url": "https://www.last.fm/music/Anatol+Ugorski/_/Chopin:+Three+Ecossaises+Op.+Post+72%2C+No.+3+-+1%2C+2+%2B+3:+No.+3+In+D+Flat+Major",
+      "graduated": false
+    },
+    "enoue": {
+      "artist": "Enoue",
+      "first_discovered": "11 Dec 2026, 17:57",
+      "last_listened": "11 Dec 2026, 17:57",
+      "track": "Reload the Gun",
+      "album": "Hello Moto! (Edition)",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Enoue",
+      "track_url": "https://www.last.fm/music/Enoue/_/Reload+the+Gun",
+      "graduated": false
+    },
+    "smilk": {
+      "artist": "Smilk",
+      "first_discovered": "11 Dec 2026, 17:51",
+      "last_listened": "11 Dec 2026, 17:51",
+      "track": "Last Rainforest",
+      "album": "Last Rainforest",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Smilk",
+      "track_url": "https://www.last.fm/music/Smilk/_/Last+Rainforest",
+      "graduated": false
+    },
+    "magenta, maddos": {
+      "artist": "Magenta, Maddos",
+      "first_discovered": "11 Dec 2026, 17:43",
+      "last_listened": "11 Dec 2026, 17:43",
+      "track": "Liverpool",
+      "album": "360 Kickflip EP",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta%2C%20Maddos",
+      "track_url": "https://www.last.fm/music/Magenta%2C+Maddos/_/Liverpool",
+      "graduated": false
+    },
+    "magenta, contact point": {
+      "artist": "Magenta, Contact Point",
+      "first_discovered": "11 Dec 2026, 17:42",
+      "last_listened": "11 Dec 2026, 17:42",
+      "track": "Where & When",
+      "album": "360 Kickflip EP",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta%2C%20Contact%20Point",
+      "track_url": "https://www.last.fm/music/Magenta%2C+Contact+Point/_/Where+%26+When",
+      "graduated": false
+    },
+    "the decemberists": {
+      "artist": "The Decemberists",
+      "first_discovered": "11 Dec 2026, 16:14",
+      "last_listened": "11 Dec 2026, 16:14",
+      "track": "Alexandra's Lullaby (Down in the Valley)",
+      "album": "Alexandra's Lullaby (Down in the Valley) (Extended Version)",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/The%20Decemberists",
+      "track_url": "https://www.last.fm/music/The+Decemberists/_/Alexandra's+Lullaby+%28Down+in+the+Valley%29",
+      "graduated": false
+    },
+    "hydra": {
+      "artist": "Hydra",
+      "first_discovered": "11 Dec 2026, 16:10",
+      "last_listened": "11 Dec 2026, 16:10",
+      "track": "Back Navu",
+      "album": "Back Navu",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Hydra",
+      "track_url": "https://www.last.fm/music/Hydra/_/Back+Navu",
       "graduated": false
     }
   }

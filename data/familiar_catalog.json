@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "last_updated": "2026-12-11T09:19:48.826704-08:00",
+    "last_updated": "2026-12-12T08:13:28.108276-08:00",
     "username": "sugarsmax",
-    "total_artists": 678
+    "total_artists": 684
   },
   "artists": {
     "rjd2, supastition": {
@@ -5722,7 +5722,7 @@
       "recent_track": "Let Me Clear My Throat (Old School Reunion Remix '96)",
       "recent_track_url": "https://www.last.fm/music/DJ+Kool/_/Let+Me+Clear+My+Throat+%28Old+School+Reunion+Remix+'96%29",
       "first_discovered": "09 Nov 2026, 16:59",
-      "last_seen": "11 Nov 2026, 15:03",
+      "last_seen": "11 Dec 2026, 16:23",
       "top_tracks": []
     },
     "k7": {
@@ -5827,10 +5827,10 @@
     "ricky force": {
       "artist": "Ricky Force",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Ricky%20Force",
-      "recent_track": "Mardi Gras",
-      "recent_track_url": "https://www.last.fm/music/Ricky+Force/_/Mardi+Gras",
+      "recent_track": "Firehouse Skank",
+      "recent_track_url": "https://www.last.fm/music/Ricky+Force/_/Firehouse+Skank",
       "first_discovered": "12 Nov 2026, 17:17",
-      "last_seen": "16 Nov 2026, 16:44",
+      "last_seen": "11 Dec 2026, 18:04",
       "top_tracks": []
     },
     "wagz": {
@@ -5845,10 +5845,10 @@
     "magenta": {
       "artist": "Magenta",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta",
-      "recent_track": "360 Kickflip",
-      "recent_track_url": "https://www.last.fm/music/Magenta/_/360+Kickflip",
+      "recent_track": "Horror Show",
+      "recent_track_url": "https://www.last.fm/music/Magenta/_/Horror+Show",
       "first_discovered": "12 Nov 2026, 17:02",
-      "last_seen": "12 Nov 2026, 17:02",
+      "last_seen": "11 Dec 2026, 17:41",
       "top_tracks": []
     },
     "dynamite mc": {
@@ -5920,7 +5920,7 @@
       "recent_track": "Evoke",
       "recent_track_url": "https://www.last.fm/music/C%C3%98NTRA%2C+Saturna/_/Evoke",
       "first_discovered": "16 Nov 2026, 17:38",
-      "last_seen": "16 Nov 2026, 17:38",
+      "last_seen": "11 Dec 2026, 17:54",
       "top_tracks": []
     },
     "ricky force, stevie hyper-d": {
@@ -6110,6 +6110,60 @@
       "recent_track_url": "https://www.last.fm/music/Anatol+Ugorski/_/Chopin:+Three+Ecossaises+Op.+Post+72%2C+No.+3+-+1%2C+2+%2B+3:+No.+3+In+D+Flat+Major",
       "first_discovered": "19 Nov 2026, 15:29",
       "last_seen": "19 Nov 2026, 15:29",
+      "top_tracks": []
+    },
+    "enoue": {
+      "artist": "Enoue",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Enoue",
+      "recent_track": "Reload the Gun",
+      "recent_track_url": "https://www.last.fm/music/Enoue/_/Reload+the+Gun",
+      "first_discovered": "11 Dec 2026, 17:57",
+      "last_seen": "11 Dec 2026, 17:57",
+      "top_tracks": []
+    },
+    "smilk": {
+      "artist": "Smilk",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Smilk",
+      "recent_track": "Last Rainforest",
+      "recent_track_url": "https://www.last.fm/music/Smilk/_/Last+Rainforest",
+      "first_discovered": "11 Dec 2026, 17:51",
+      "last_seen": "11 Dec 2026, 17:51",
+      "top_tracks": []
+    },
+    "magenta, maddos": {
+      "artist": "Magenta, Maddos",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta%2C%20Maddos",
+      "recent_track": "Liverpool",
+      "recent_track_url": "https://www.last.fm/music/Magenta%2C+Maddos/_/Liverpool",
+      "first_discovered": "11 Dec 2026, 17:43",
+      "last_seen": "11 Dec 2026, 17:43",
+      "top_tracks": []
+    },
+    "magenta, contact point": {
+      "artist": "Magenta, Contact Point",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta%2C%20Contact%20Point",
+      "recent_track": "Where & When",
+      "recent_track_url": "https://www.last.fm/music/Magenta%2C+Contact+Point/_/Where+%26+When",
+      "first_discovered": "11 Dec 2026, 17:42",
+      "last_seen": "11 Dec 2026, 17:42",
+      "top_tracks": []
+    },
+    "the decemberists": {
+      "artist": "The Decemberists",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/The%20Decemberists",
+      "recent_track": "Alexandra's Lullaby (Down in the Valley)",
+      "recent_track_url": "https://www.last.fm/music/The+Decemberists/_/Alexandra's+Lullaby+%28Down+in+the+Valley%29",
+      "first_discovered": "11 Dec 2026, 16:14",
+      "last_seen": "11 Dec 2026, 16:14",
+      "top_tracks": []
+    },
+    "hydra": {
+      "artist": "Hydra",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Hydra",
+      "recent_track": "Back Navu",
+      "recent_track_url": "https://www.last.fm/music/Hydra/_/Back+Navu",
+      "first_discovered": "11 Dec 2026, 16:10",
+      "last_seen": "11 Dec 2026, 16:10",
       "top_tracks": []
     }
   }
