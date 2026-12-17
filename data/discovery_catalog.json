@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "last_updated": "2026-12-16T04:58:06.629017-08:00",
+    "last_updated": "2026-12-16T23:53:58.753604-08:00",
     "username": "sugarsmax",
-    "total_discoveries": 729,
+    "total_discoveries": 733,
     "total_graduated": 45
   },
   "catalog": {
@@ -5602,11 +5602,11 @@
     "hozier": {
       "artist": "Hozier",
       "first_discovered": "14 Sep 2026, 14:13",
-      "last_listened": "16 Sep 2026, 15:48",
-      "track": "Too Sweet",
-      "album": "Unheard",
+      "last_listened": "16 Dec 2026, 16:10",
+      "track": "No Plan",
+      "album": "Wasteland, Baby!",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Hozier",
-      "track_url": "https://www.last.fm/music/Hozier/_/Too+Sweet",
+      "track_url": "https://www.last.fm/music/Hozier/_/No+Plan",
       "graduated": false
     },
     "hozier, allison russell": {
@@ -7142,7 +7142,7 @@
     "smilk": {
       "artist": "Smilk",
       "first_discovered": "11 Dec 2026, 17:51",
-      "last_listened": "11 Dec 2026, 17:51",
+      "last_listened": "16 Dec 2026, 16:28",
       "track": "Last Rainforest",
       "album": "Last Rainforest",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Smilk",
@@ -7187,6 +7187,46 @@
       "album": "Back Navu",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Hydra",
       "track_url": "https://www.last.fm/music/Hydra/_/Back+Navu",
+      "graduated": false
+    },
+    "dope lemon": {
+      "artist": "Dope Lemon",
+      "first_discovered": "16 Dec 2026, 16:04",
+      "last_listened": "16 Dec 2026, 16:04",
+      "track": "Rose Pink Cadillac",
+      "album": "Rose Pink Cadillac",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Dope%20Lemon",
+      "track_url": "https://www.last.fm/music/Dope+Lemon/_/Rose+Pink+Cadillac",
+      "graduated": false
+    },
+    "vince guaraldi": {
+      "artist": "Vince Guaraldi",
+      "first_discovered": "16 Dec 2026, 16:00",
+      "last_listened": "16 Dec 2026, 16:00",
+      "track": "Skating",
+      "album": "A Charlie Brown Christmas (2012 Remastered & Expanded Edition)",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Vince%20Guaraldi",
+      "track_url": "https://www.last.fm/music/Vince+Guaraldi/_/Skating",
+      "graduated": false
+    },
+    "dana and alden, mei semones": {
+      "artist": "Dana and Alden, Mei Semones",
+      "first_discovered": "16 Dec 2026, 15:57",
+      "last_listened": "16 Dec 2026, 15:57",
+      "track": "Lee's Greenhouse",
+      "album": "Lee's Greenhouse",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Dana%20and%20Alden%2C%20Mei%20Semones",
+      "track_url": "https://www.last.fm/music/Dana+and+Alden%2C+Mei+Semones/_/Lee's+Greenhouse",
+      "graduated": false
+    },
+    "aloha delire": {
+      "artist": "Aloha Delire",
+      "first_discovered": "16 Dec 2026, 14:38",
+      "last_listened": "16 Dec 2026, 14:38",
+      "track": "Christmas Island / Hawaiian Santa (Medley)",
+      "album": "Mele Kalikimaka: An Island Style Christmas",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Aloha%20Delire",
+      "track_url": "https://www.last.fm/music/Aloha+Delire/_/Christmas+Island+%2F+Hawaiian+Santa+%28Medley%29",
       "graduated": false
     }
   }

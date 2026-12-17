@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "last_updated": "2026-12-16T04:58:08.250322-08:00",
+    "last_updated": "2026-12-16T23:54:00.412880-08:00",
     "username": "sugarsmax",
-    "total_artists": 684
+    "total_artists": 688
   },
   "artists": {
     "rjd2, supastition": {
@@ -4738,10 +4738,10 @@
     "hozier": {
       "artist": "Hozier",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Hozier",
-      "recent_track": "Too Sweet",
-      "recent_track_url": "https://www.last.fm/music/Hozier/_/Too+Sweet",
+      "recent_track": "No Plan",
+      "recent_track_url": "https://www.last.fm/music/Hozier/_/No+Plan",
       "first_discovered": "14 Sep 2026, 14:13",
-      "last_seen": "16 Sep 2026, 15:48",
+      "last_seen": "16 Dec 2026, 16:10",
       "top_tracks": []
     },
     "hozier, allison russell": {
@@ -6127,7 +6127,7 @@
       "recent_track": "Last Rainforest",
       "recent_track_url": "https://www.last.fm/music/Smilk/_/Last+Rainforest",
       "first_discovered": "11 Dec 2026, 17:51",
-      "last_seen": "11 Dec 2026, 17:51",
+      "last_seen": "16 Dec 2026, 16:28",
       "top_tracks": []
     },
     "magenta, maddos": {
@@ -6164,6 +6164,42 @@
       "recent_track_url": "https://www.last.fm/music/Hydra/_/Back+Navu",
       "first_discovered": "11 Dec 2026, 16:10",
       "last_seen": "11 Dec 2026, 16:10",
+      "top_tracks": []
+    },
+    "dope lemon": {
+      "artist": "Dope Lemon",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Dope%20Lemon",
+      "recent_track": "Rose Pink Cadillac",
+      "recent_track_url": "https://www.last.fm/music/Dope+Lemon/_/Rose+Pink+Cadillac",
+      "first_discovered": "16 Dec 2026, 16:04",
+      "last_seen": "16 Dec 2026, 16:04",
+      "top_tracks": []
+    },
+    "vince guaraldi": {
+      "artist": "Vince Guaraldi",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Vince%20Guaraldi",
+      "recent_track": "Skating",
+      "recent_track_url": "https://www.last.fm/music/Vince+Guaraldi/_/Skating",
+      "first_discovered": "16 Dec 2026, 16:00",
+      "last_seen": "16 Dec 2026, 16:00",
+      "top_tracks": []
+    },
+    "dana and alden, mei semones": {
+      "artist": "Dana and Alden, Mei Semones",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Dana%20and%20Alden%2C%20Mei%20Semones",
+      "recent_track": "Lee's Greenhouse",
+      "recent_track_url": "https://www.last.fm/music/Dana+and+Alden%2C+Mei+Semones/_/Lee's+Greenhouse",
+      "first_discovered": "16 Dec 2026, 15:57",
+      "last_seen": "16 Dec 2026, 15:57",
+      "top_tracks": []
+    },
+    "aloha delire": {
+      "artist": "Aloha Delire",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Aloha%20Delire",
+      "recent_track": "Christmas Island / Hawaiian Santa (Medley)",
+      "recent_track_url": "https://www.last.fm/music/Aloha+Delire/_/Christmas+Island+%2F+Hawaiian+Santa+%28Medley%29",
+      "first_discovered": "16 Dec 2026, 14:38",
+      "last_seen": "16 Dec 2026, 14:38",
       "top_tracks": []
     }
   }
