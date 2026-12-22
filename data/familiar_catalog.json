@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "last_updated": "2026-12-21T00:02:49.000790-08:00",
+    "last_updated": "2026-12-22T00:10:02.104150-08:00",
     "username": "sugarsmax",
-    "total_artists": 688
+    "total_artists": 696
   },
   "artists": {
     "rjd2, supastition": {
@@ -1663,7 +1663,7 @@
       "recent_track": "Good Love (feat. Billy F Gibbons)",
       "recent_track_url": "https://www.last.fm/music/The+Black+Keys%2C+Billy+F+Gibbons/_/Good+Love+%28feat.+Billy+F+Gibbons%29",
       "first_discovered": "28 Apr 2026, 21:06",
-      "last_seen": "25 Sep 2026, 15:08",
+      "last_seen": "21 Dec 2026, 15:03",
       "top_tracks": []
     },
     "kiss": {
@@ -1822,10 +1822,10 @@
     "billy f gibbons": {
       "artist": "Billy F Gibbons",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Billy%20F%20Gibbons",
-      "recent_track": "Fifty Fifty (feat. Billy F Gibbons)",
-      "recent_track_url": "https://www.last.fm/music/Billy+F+Gibbons/_/Fifty+Fifty+%28feat.+Billy+F+Gibbons%29",
+      "recent_track": "My Lucky Card",
+      "recent_track_url": "https://www.last.fm/music/Billy+F+Gibbons/_/My+Lucky+Card",
       "first_discovered": "29 Apr 2026, 16:21",
-      "last_seen": "25 Sep 2026, 15:10",
+      "last_seen": "21 Dec 2026, 16:11",
       "top_tracks": []
     },
     "la mississippi, billy f gibbons": {
@@ -6200,6 +6200,78 @@
       "recent_track_url": "https://www.last.fm/music/Aloha+Delire/_/Christmas+Island+%2F+Hawaiian+Santa+%28Medley%29",
       "first_discovered": "16 Dec 2026, 14:38",
       "last_seen": "16 Dec 2026, 14:38",
+      "top_tracks": []
+    },
+    "marcus king": {
+      "artist": "Marcus King",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Marcus%20King",
+      "recent_track": "Blood on the Tracks",
+      "recent_track_url": "https://www.last.fm/music/Marcus+King/_/Blood+on+the+Tracks",
+      "first_discovered": "21 Dec 2026, 19:14",
+      "last_seen": "21 Dec 2026, 19:14",
+      "top_tracks": []
+    },
+    "larkin poe": {
+      "artist": "Larkin Poe",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Larkin%20Poe",
+      "recent_track": "Bad Spell",
+      "recent_track_url": "https://www.last.fm/music/Larkin+Poe/_/Bad+Spell",
+      "first_discovered": "21 Dec 2026, 16:03",
+      "last_seen": "21 Dec 2026, 16:03",
+      "top_tracks": []
+    },
+    "buddy guy, james taylor": {
+      "artist": "Buddy Guy, James Taylor",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Buddy%20Guy%2C%20James%20Taylor",
+      "recent_track": "Follow The Money (feat. James Taylor)",
+      "recent_track_url": "https://www.last.fm/music/Buddy+Guy%2C+James+Taylor/_/Follow+The+Money+%28feat.+James+Taylor%29",
+      "first_discovered": "21 Dec 2026, 15:56",
+      "last_seen": "21 Dec 2026, 15:56",
+      "top_tracks": []
+    },
+    "buddy guy, jason isbell": {
+      "artist": "Buddy Guy, Jason Isbell",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Buddy%20Guy%2C%20Jason%20Isbell",
+      "recent_track": "Gunsmoke Blues (feat. Jason Isbell)",
+      "recent_track_url": "https://www.last.fm/music/Buddy+Guy%2C+Jason+Isbell/_/Gunsmoke+Blues+%28feat.+Jason+Isbell%29",
+      "first_discovered": "21 Dec 2026, 15:42",
+      "last_seen": "21 Dec 2026, 15:42",
+      "top_tracks": []
+    },
+    "jack white, q-tip": {
+      "artist": "Jack White, Q-Tip",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Jack%20White%2C%20Q-Tip",
+      "recent_track": "Hi-De-Ho",
+      "recent_track_url": "https://www.last.fm/music/Jack+White%2C+Q-Tip/_/Hi-De-Ho",
+      "first_discovered": "21 Dec 2026, 15:39",
+      "last_seen": "21 Dec 2026, 15:39",
+      "top_tracks": []
+    },
+    "drive-by truckers": {
+      "artist": "Drive-By Truckers",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Drive-By%20Truckers",
+      "recent_track": "The Driver",
+      "recent_track_url": "https://www.last.fm/music/Drive-By+Truckers/_/The+Driver",
+      "first_discovered": "21 Dec 2026, 15:38",
+      "last_seen": "21 Dec 2026, 15:38",
+      "top_tracks": []
+    },
+    "bonnie raitt": {
+      "artist": "Bonnie Raitt",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Bonnie%20Raitt",
+      "recent_track": "Livin' for the Ones",
+      "recent_track_url": "https://www.last.fm/music/Bonnie+Raitt/_/Livin'+for+the+Ones",
+      "first_discovered": "21 Dec 2026, 15:29",
+      "last_seen": "21 Dec 2026, 15:29",
+      "top_tracks": []
+    },
+    "taj mahal, ry cooder": {
+      "artist": "Taj Mahal, Ry Cooder",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Taj%20Mahal%2C%20Ry%20Cooder",
+      "recent_track": "My Baby Done Changed the Lock on the Door",
+      "recent_track_url": "https://www.last.fm/music/Taj+Mahal%2C+Ry+Cooder/_/My+Baby+Done+Changed+the+Lock+on+the+Door",
+      "first_discovered": "21 Dec 2026, 15:22",
+      "last_seen": "21 Dec 2026, 15:22",
       "top_tracks": []
     }
   }
