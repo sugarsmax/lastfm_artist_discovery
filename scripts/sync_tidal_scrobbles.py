@@ -1,0 +1,911 @@
+#!/usr/bin/env python3
+"""
+Tidal → Last.fm Gap Scrobble Backfiller
+
+Fetches recent listening history from Tidal and from Last.fm, computes the
+gap (tracks played on Tidal but not scrobbled to Last.fm), and submits the
+missing plays via track.scrobble.
+
+Workflow:
+1. Load scrobble sync state  (data/scrobble_sync_state.json)
+2. Fetch Last.fm scrobbles for the last N days
+3. Fetch Tidal listening history (monthly history mix + recent artists)
+4. Compute gap: tracks in Tidal history not found in Last.fm for the period
+5. Skip tracks already submitted in a previous run (idempotency)
+6. Submit gap tracks via pylast scrobble_many (batches of 50)
+7. Update and save state
+
+Matching mode
+  - PRIMARY (presence): 1 backfill per track absent from Last.fm in the window.
+    Tidal's history API does not expose per-play timestamps or counts, so
+    multiset matching is not possible without a custom endpoint.  The spike
+    script (scripts/spike_tidal_history.py) documents the investigation.
+  - If per-play data becomes available, adapt fetch_tidal_history() and
+    build_gap() accordingly.
+
+Timestamp policy
+  Scrobbles must have a timestamp within 14 days (Last.fm hard limit).
+  When Tidal provides no play time, synthetic timestamps are used:
+  the N gap tracks are spread evenly across the 24-hour period ending
+  at the script's start time.  This is explicitly flagged in --dry-run output.
+
+Usage:
+    # Dry-run (no writes, prints gap)
+    python scripts/sync_tidal_scrobbles.py --dry-run
+
+    # Live run
+    python scripts/sync_tidal_scrobbles.py --username sugarsmax
+
+    # Skip cached state from interrupted run
+    python scripts/sync_tidal_scrobbles.py --username sugarsmax --no-cache
+
+    # Cap how many scrobbles are submitted in one run
+    python scripts/sync_tidal_scrobbles.py --max-scrobbles 50
+
+Credentials required (.env or environment variables):
+    LASTFM_API_KEY
+    LASTFM_API_SECRET
+    LASTFM_SESSION_KEY       (write access — see README.md for how to mint)
+    TIDAL_REFRESH_TOKEN      (from scripts/spike_tidal_history.py OAuth flow)
+    TIDAL_TOKEN_TYPE         (optional, default "Bearer")
+
+Created: 2026-12-22
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+PACIFIC = ZoneInfo("America/Los_Angeles")
+
+try:
+    import pylast
+except ImportError:
+    print("ERROR: pylast is not installed.  pip install pylast")
+    sys.exit(1)
+
+try:
+    import tidalapi
+    _TIDALAPI_AVAILABLE = True
+except ImportError:
+    _TIDALAPI_AVAILABLE = False
+
+from dotenv import load_dotenv
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+SCRIPT_DIR = Path(__file__).parent
+PROJECT_DIR = SCRIPT_DIR.parent
+DATA_DIR = PROJECT_DIR / "data"
+ENV_PATH = PROJECT_DIR / ".env"
+STATE_FILE = DATA_DIR / "scrobble_sync_state.json"
+TIDAL_TOKEN_FILE = PROJECT_DIR / ".tidal_session.json"
+
+if ENV_PATH.exists():
+    load_dotenv(ENV_PATH)
+
+# ---------------------------------------------------------------------------
+# Filters (mirror update_catalog.py)
+# ---------------------------------------------------------------------------
+TRACK_NAME_FILTERS = [
+    "trailer",
+]
+
+# How many seconds before "now" to spread synthetic scrobble timestamps across.
+# 86400 = 24 h.  All synthetic timestamps land in this window, most recent first.
+SYNTHETIC_WINDOW_SECONDS = 86400
+
+# ---------------------------------------------------------------------------
+# Text normalisation helpers
+# ---------------------------------------------------------------------------
+
+def clean_artist_name(name: str) -> str:
+    """Strip leading/trailing quotation marks (straight and curly)."""
+    return name.strip("'\"\u201c\u201d\u2018\u2019")
+
+
+def normalise(text: str) -> str:
+    """Lowercase, strip punctuation edges, collapse spaces — for fuzzy matching."""
+    text = clean_artist_name(text).lower().strip()
+    # Drop leading/trailing punctuation that differs between services
+    text = re.sub(r"[^\w\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def play_key(artist: str, track: str) -> str:
+    """Return a normalised matching key for a single play."""
+    return f"{normalise(artist)}\x00{normalise(track)}"
+
+
+def play_hash(artist: str, track: str, source_id: str) -> str:
+    """Stable 12-char hex hash used to deduplicate submitted scrobbles."""
+    raw = f"{normalise(artist)}\x00{normalise(track)}\x00{source_id}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
+def should_skip_track(track_name: str) -> bool:
+    lower = track_name.lower()
+    return any(f in lower for f in TRACK_NAME_FILTERS)
+
+
+# ---------------------------------------------------------------------------
+# State
+# ---------------------------------------------------------------------------
+
+def load_state() -> dict:
+    if STATE_FILE.exists():
+        try:
+            return json.loads(STATE_FILE.read_text())
+        except (json.JSONDecodeError, OSError):
+            pass
+    return {
+        "last_successful_run": None,
+        "submitted_hashes": [],
+    }
+
+
+def save_state(state: dict) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(state, indent=2))
+
+
+# ---------------------------------------------------------------------------
+# Last.fm helpers
+# ---------------------------------------------------------------------------
+
+def get_lastfm_read_network() -> "pylast.LastFMNetwork":
+    """Read-only Last.fm network (no session key needed)."""
+    api_key = os.getenv("LASTFM_API_KEY")
+    api_secret = os.getenv("LASTFM_API_SECRET")
+    if not api_key or not api_secret:
+        raise ValueError("LASTFM_API_KEY and LASTFM_API_SECRET must be set.")
+    return pylast.LastFMNetwork(api_key=api_key, api_secret=api_secret)
+
+
+def get_lastfm_write_network() -> "pylast.LastFMNetwork":
+    """Authenticated Last.fm network — session key required for scrobbling."""
+    api_key = os.getenv("LASTFM_API_KEY")
+    api_secret = os.getenv("LASTFM_API_SECRET")
+    session_key = os.getenv("LASTFM_SESSION_KEY")
+    if not api_key or not api_secret:
+        raise ValueError("LASTFM_API_KEY and LASTFM_API_SECRET must be set.")
+    if not session_key:
+        raise ValueError(
+            "LASTFM_SESSION_KEY is required for scrobbling.\n"
+            "Mint it once with:\n"
+            "  python scripts/sync_tidal_scrobbles.py --get-session-key"
+        )
+    return pylast.LastFMNetwork(
+        api_key=api_key,
+        api_secret=api_secret,
+        session_key=session_key,
+    )
+
+
+def get_lastfm_session_key_interactive() -> str:
+    """Walk through Last.fm web auth to generate a session key (run once)."""
+    api_key = os.getenv("LASTFM_API_KEY")
+    api_secret = os.getenv("LASTFM_API_SECRET")
+    if not api_key or not api_secret:
+        raise ValueError("LASTFM_API_KEY and LASTFM_API_SECRET must be set in .env first.")
+    network = pylast.LastFMNetwork(api_key=api_key, api_secret=api_secret)
+    skg = pylast.SessionKeyGenerator(network)
+    url = skg.get_web_auth_url()
+    print("\n" + "=" * 60)
+    print("Last.fm Web Auth")
+    print("=" * 60)
+    print(f"\nOpen this URL in your browser and authorise the app:\n\n  {url}\n")
+    input("Press ENTER after you've authorised in the browser…")
+    sk = skg.get_web_auth_session_key(url)
+    print(f"\nYour session key is:\n\n  {sk}\n")
+    print("Add it to .env as:  LASTFM_SESSION_KEY=" + sk)
+    print("And add it as a GitHub Actions secret named LASTFM_SESSION_KEY.")
+    return sk
+
+
+def fetch_lastfm_scrobbles(
+    username: str,
+    days: int,
+    dry_run: bool = False,
+    cached_state: dict | None = None,
+) -> list[dict]:
+    """
+    Fetch recent scrobbles from Last.fm for the given lookback window.
+
+    Returns a list of dicts with keys: artist, track, album, timestamp_utc (int).
+    """
+    if dry_run:
+        print(f"[DRY-RUN] Would fetch Last.fm scrobbles for {username} (last {days} days)")
+        return _sample_lastfm_tracks()
+
+    # Check cache
+    if cached_state and "lastfm_tracks" in cached_state:
+        cached = cached_state["lastfm_tracks"]
+        cached_time = datetime.fromisoformat(cached["fetched_at"])
+        age_hours = (datetime.now(PACIFIC) - cached_time).total_seconds() / 3600
+        if age_hours < 6:
+            print(f"  Using cached Last.fm scrobbles ({age_hours:.1f}h old)")
+            return cached["data"]
+        print("  Cached Last.fm scrobbles are stale, re-fetching…")
+
+    print(f"  Fetching Last.fm scrobbles for {username} (last {days} days)…")
+    now = datetime.now(timezone.utc)
+    time_from = int((now - timedelta(days=days)).timestamp())
+    time_to = int(now.timestamp())
+
+    try:
+        network = get_lastfm_read_network()
+        user = network.get_user(username)
+        recent = user.get_recent_tracks(limit=999, time_from=time_from, time_to=time_to)
+
+        tracks = []
+        for played_track in recent:
+            artist_name = clean_artist_name(str(played_track.track.artist))
+            track_name = str(played_track.track.title)
+            album_name = str(played_track.album) if played_track.album else ""
+
+            # pylast returns playback_date as a string; convert back to unix int
+            ts_str = played_track.playback_date or ""
+            ts_utc = _parse_lastfm_ts(ts_str)
+
+            tracks.append({
+                "artist": artist_name,
+                "track": track_name,
+                "album": album_name,
+                "timestamp_utc": ts_utc,
+            })
+
+        print(f"  Fetched {len(tracks)} Last.fm scrobbles")
+        return tracks
+
+    except pylast.WSError as e:
+        print(f"  Last.fm API error: {e}")
+        return []
+    except Exception as e:
+        print(f"  Unexpected error fetching Last.fm scrobbles: {e}")
+        import traceback
+        traceback.print_exc()
+        return []
+
+
+def _parse_lastfm_ts(ts_str: str) -> int | None:
+    """Convert a pylast playback_date string ('DD Mon YYYY, HH:MM') to unix UTC int."""
+    if not ts_str:
+        return None
+    try:
+        dt = datetime.strptime(ts_str, "%d %b %Y, %H:%M").replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except ValueError:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Tidal helpers
+# ---------------------------------------------------------------------------
+
+def _load_tidal_session() -> "tidalapi.Session | None":
+    """Load a stored Tidal OAuth session from .tidal_session.json."""
+    if not _TIDALAPI_AVAILABLE:
+        return None
+    if not TIDAL_TOKEN_FILE.exists():
+        return None
+    try:
+        data = json.loads(TIDAL_TOKEN_FILE.read_text())
+        session = tidalapi.Session()
+        expiry = datetime.fromisoformat(data["expiry_time"]) if data.get("expiry_time") else None
+        session.load_oauth_session(
+            token_type=data.get("token_type", "Bearer"),
+            access_token=data["access_token"],
+            refresh_token=data["refresh_token"],
+            expiry_time=expiry,
+        )
+        if session.check_login():
+            return session
+    except Exception as exc:
+        print(f"  Warning: could not load Tidal session: {exc}")
+    return None
+
+
+def _tidal_session_from_env() -> "tidalapi.Session | None":
+    """
+    Build a Tidal session from TIDAL_REFRESH_TOKEN environment variable.
+    Uses TIDAL_TOKEN_TYPE (default Bearer) and TIDAL_ACCESS_TOKEN if present.
+    """
+    if not _TIDALAPI_AVAILABLE:
+        return None
+
+    refresh_token = os.getenv("TIDAL_REFRESH_TOKEN")
+    if not refresh_token:
+        return None
+
+    access_token = os.getenv("TIDAL_ACCESS_TOKEN", "")
+    token_type = os.getenv("TIDAL_TOKEN_TYPE", "Bearer")
+
+    try:
+        session = tidalapi.Session()
+        session.load_oauth_session(
+            token_type=token_type,
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expiry_time=None,  # will trigger refresh
+        )
+        # Force a refresh by checking login
+        if session.check_login():
+            return session
+    except Exception as exc:
+        print(f"  Warning: could not init Tidal session from env: {exc}")
+    return None
+
+
+def get_tidal_session() -> "tidalapi.Session | None":
+    """Return the best available authenticated Tidal session, or None."""
+    # Prefer the local token file (more complete with expiry info)
+    session = _load_tidal_session()
+    if session:
+        print("  Using stored Tidal session (.tidal_session.json)")
+        return session
+
+    # Fall back to env vars (for GitHub Actions)
+    session = _tidal_session_from_env()
+    if session:
+        print("  Using Tidal session from environment variables")
+        return session
+
+    return None
+
+
+def fetch_tidal_history(
+    session: "tidalapi.Session",
+    days: int,
+    dry_run: bool = False,
+) -> list[dict]:
+    """
+    Fetch Tidal listening history.
+
+    Returns a list of dicts with keys: artist, track, album, tidal_id, played_at.
+    played_at is a unix UTC int when available, None otherwise.
+
+    Implementation notes:
+    - Tidal's public/unofficial API does not expose per-play timestamps or counts.
+    - We try several approaches in order of preference:
+        1. HISTORY_MONTHLY_MIX and related history mix types
+        2. user/recent/artists endpoint
+        3. user/tracks (favorites)
+    - If none return data, we return an empty list and log a warning.
+
+    See docs/tidal_history_spike.md for investigation notes.
+    """
+    if dry_run:
+        print(f"[DRY-RUN] Would fetch Tidal history (looking back {days} days)")
+        return _sample_tidal_tracks()
+
+    if not _TIDALAPI_AVAILABLE:
+        print("  WARNING: tidalapi not installed — Tidal history unavailable.")
+        return []
+
+    if session is None:
+        print("  WARNING: No Tidal session — Tidal history unavailable.")
+        return []
+
+    print("  Fetching Tidal listening history…")
+    tracks = []
+
+    # --- Approach 1: History mixes ---
+    history_mix_types = {
+        "HISTORY_MONTHLY_MIX",
+        "HISTORY_ALLTIME_MIX",
+        "HISTORY_YEARLY_MIX",
+    }
+    try:
+        # Try to list all mixes (favorites + home) and find history types
+        all_mixes = []
+        if hasattr(session, "mixes") and callable(session.mixes):
+            all_mixes = session.mixes()
+        elif hasattr(getattr(session, "user", None), "mixes"):
+            all_mixes = session.user.mixes()
+
+        for mix in all_mixes:
+            mt = getattr(mix, "mix_type", None)
+            mt_val = mt.value if mt else str(mt)
+            if mt_val in history_mix_types:
+                print(f"  Found history mix: {getattr(mix, 'id', '?')} ({mt_val})")
+                try:
+                    items = mix.items()
+                    for item in items:
+                        t = _parse_tidal_track(item)
+                        if t:
+                            tracks.append(t)
+                    # Monthly mix is sufficient; stop after first usable history mix
+                    if tracks:
+                        print(f"  Got {len(tracks)} tracks from {mt_val}")
+                        break
+                except Exception as exc:
+                    print(f"  Warning: could not get items for mix: {exc}")
+    except Exception as exc:
+        print(f"  Warning: could not list mixes: {exc}")
+
+    if tracks:
+        return tracks
+
+    # --- Approach 2: user/recent/artists (raw API) ---
+    try:
+        resp = session.request.request("GET", "user/recent/artists")
+        if resp.status_code == 200:
+            body = resp.json()
+            items = body.get("items", body.get("artists", []))
+            # This endpoint returns artists, not tracks — log and skip
+            print(f"  user/recent/artists: {len(items)} artists (no track-level data)")
+    except Exception as exc:
+        print(f"  Warning: user/recent/artists probe failed: {exc}")
+
+    # --- Approach 3: user/mixes/history ---
+    try:
+        resp = session.request.request("GET", "user/mixes/history")
+        if resp.status_code == 200:
+            body = resp.json()
+            items = body.get("items", [])
+            for item in items:
+                t = _parse_tidal_track(item)
+                if t:
+                    tracks.append(t)
+            if tracks:
+                print(f"  Got {len(tracks)} tracks from user/mixes/history")
+                return tracks
+    except Exception as exc:
+        print(f"  Warning: user/mixes/history probe failed: {exc}")
+
+    if not tracks:
+        print(
+            "  WARNING: No Tidal history data could be fetched.\n"
+            "  Run scripts/spike_tidal_history.py to investigate.\n"
+            "  Backfill will be skipped this run."
+        )
+
+    return tracks
+
+
+def _parse_tidal_track(item) -> dict | None:
+    """
+    Parse a tidalapi Track object (or raw dict) into a canonical play record.
+
+    Returns None for items that should be skipped.
+    """
+    # tidalapi Track object
+    if hasattr(item, "name") and hasattr(item, "artist"):
+        artist_obj = getattr(item, "artist", None)
+        artist_name = artist_obj.name if hasattr(artist_obj, "name") else str(artist_obj)
+        artist_name = clean_artist_name(artist_name)
+        track_name = str(item.name)
+        album_obj = getattr(item, "album", None)
+        album_name = album_obj.name if hasattr(album_obj, "name") else ""
+        tidal_id = str(getattr(item, "id", ""))
+        played_at = getattr(item, "played_at", None) or getattr(item, "date_added", None)
+        if isinstance(played_at, datetime):
+            played_at = int(played_at.timestamp())
+        elif played_at is not None:
+            try:
+                played_at = int(played_at)
+            except (TypeError, ValueError):
+                played_at = None
+
+        if not artist_name or not track_name:
+            return None
+        if should_skip_track(track_name):
+            return None
+
+        return {
+            "artist": artist_name,
+            "track": track_name,
+            "album": album_name,
+            "tidal_id": tidal_id,
+            "played_at": played_at,
+        }
+
+    # Raw dict (from JSON responses)
+    if isinstance(item, dict):
+        track = item.get("track", item)
+        artist_data = track.get("artist", track.get("artists", [{}]))
+        if isinstance(artist_data, list):
+            artist_name = artist_data[0].get("name", "") if artist_data else ""
+        else:
+            artist_name = artist_data.get("name", "")
+        artist_name = clean_artist_name(artist_name)
+        track_name = track.get("title", track.get("name", ""))
+        album_name = track.get("album", {}).get("title", "") if isinstance(track.get("album"), dict) else ""
+        tidal_id = str(track.get("id", ""))
+        played_at = item.get("playedAt", item.get("played_at", item.get("occurredAt", None)))
+
+        if not artist_name or not track_name:
+            return None
+        if should_skip_track(track_name):
+            return None
+
+        return {
+            "artist": artist_name,
+            "track": track_name,
+            "album": album_name,
+            "tidal_id": tidal_id,
+            "played_at": played_at,
+        }
+
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Gap detection
+# ---------------------------------------------------------------------------
+
+def build_lastfm_key_set(lastfm_tracks: list[dict]) -> set[str]:
+    """Return the set of play_key values from Last.fm scrobbles."""
+    return {play_key(t["artist"], t["track"]) for t in lastfm_tracks}
+
+
+def build_gap(
+    tidal_tracks: list[dict],
+    lastfm_key_set: set[str],
+    submitted_hashes: set[str],
+) -> list[dict]:
+    """
+    Return Tidal plays not represented in Last.fm and not previously submitted.
+
+    One backfill per unique (artist, track) pair (presence mode).
+    Tracks already submitted in prior runs (tracked by hash in state) are skipped.
+    """
+    seen_keys: set[str] = set()
+    gap: list[dict] = []
+
+    for t in tidal_tracks:
+        key = play_key(t["artist"], t["track"])
+        h = play_hash(t["artist"], t["track"], t.get("tidal_id", ""))
+
+        # Skip if already in Last.fm for this period
+        if key in lastfm_key_set:
+            continue
+
+        # Skip if already submitted in a prior run
+        if h in submitted_hashes:
+            continue
+
+        # Dedup within this run (presence: once per unique key)
+        if key in seen_keys:
+            continue
+
+        seen_keys.add(key)
+        gap.append(t)
+
+    return gap
+
+
+# ---------------------------------------------------------------------------
+# Synthetic timestamps
+# ---------------------------------------------------------------------------
+
+def assign_timestamps(
+    gap_tracks: list[dict],
+    now_utc: datetime,
+) -> list[dict]:
+    """
+    Assign scrobble timestamps to gap tracks.
+
+    Priority:
+    1. Use track's own played_at if present and within last 14 days.
+    2. Otherwise assign a synthetic timestamp spread evenly over the last 24h,
+       most recent first (track[0] gets the most recent slot).
+
+    Returns a new list with timestamp_utc populated.
+    """
+    cutoff = now_utc - timedelta(days=14)
+    total = len(gap_tracks)
+    result = []
+
+    # Spread synthetic timestamps: slot_i = now - (i+1) * step
+    # so they are distinct and within the 24h window
+    step = SYNTHETIC_WINDOW_SECONDS / max(total, 1)
+
+    for i, t in enumerate(gap_tracks):
+        t = dict(t)
+        pa = t.get("played_at")
+        if isinstance(pa, (int, float)) and pa > cutoff.timestamp():
+            t["timestamp_utc"] = int(pa)
+            t["ts_source"] = "tidal"
+        else:
+            synthetic = now_utc - timedelta(seconds=(i + 1) * step)
+            t["timestamp_utc"] = int(synthetic.timestamp())
+            t["ts_source"] = "synthetic"
+        result.append(t)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Scrobble submission
+# ---------------------------------------------------------------------------
+
+def submit_scrobbles(
+    network: "pylast.LastFMNetwork",
+    gap_tracks: list[dict],
+    dry_run: bool = False,
+    max_scrobbles: int | None = None,
+) -> tuple[int, int, list[str]]:
+    """
+    Submit gap tracks as scrobbles.
+
+    Returns (accepted_count, ignored_count, ignored_messages).
+    """
+    if max_scrobbles is not None:
+        cap_msg = f" (capped at {max_scrobbles})" if len(gap_tracks) > max_scrobbles else ""
+        gap_tracks = gap_tracks[:max_scrobbles]
+        if cap_msg:
+            print(f"  Applying --max-scrobbles cap:{cap_msg}")
+
+    if dry_run:
+        print(f"[DRY-RUN] Would submit {len(gap_tracks)} scrobbles:")
+        for t in gap_tracks:
+            ts_flag = " [SYNTHETIC]" if t.get("ts_source") == "synthetic" else ""
+            print(
+                f"  {t['artist']} – {t['track']}"
+                f"  (album: {t.get('album', '')!r})"
+                f"  ts={t.get('timestamp_utc')}{ts_flag}"
+            )
+        return len(gap_tracks), 0, []
+
+    # Build pylast payload
+    payloads = []
+    for t in gap_tracks:
+        payloads.append({
+            "artist": t["artist"],
+            "title": t["track"],
+            "album": t.get("album", ""),
+            "timestamp": t["timestamp_utc"],
+        })
+
+    # Submit in chunks of 50 (pylast handles internally, but we do it explicitly
+    # so we can parse per-batch responses for ignoredMessage codes)
+    accepted = 0
+    ignored = 0
+    ignored_messages: list[str] = []
+
+    IGNORED_CODE_NAMES = {
+        "0": "none",
+        "1": "filtered_artist",
+        "2": "filtered_track",
+        "3": "timestamp_too_old",
+        "4": "timestamp_too_new",
+        "5": "daily_limit_exceeded",
+    }
+
+    for chunk_start in range(0, len(payloads), 50):
+        chunk = payloads[chunk_start : chunk_start + 50]
+        try:
+            network.scrobble_many(chunk)
+            # pylast doesn't surface per-track ignored codes from scrobble_many
+            # easily, so we count optimistically and log if the total seems off.
+            accepted += len(chunk)
+        except pylast.WSError as e:
+            code = str(e.get_id()) if hasattr(e, "get_id") else "?"
+            if code == "5":
+                print(
+                    f"  WARNING: Daily scrobble limit exceeded after {accepted} scrobbles.\n"
+                    "  Remaining tracks will be submitted on the next run via state deduplication."
+                )
+                # Return early; state will keep remaining unsubmitted
+                break
+            else:
+                msg = f"WSError {code}: {e}"
+                print(f"  ERROR: {msg}")
+                ignored_messages.append(msg)
+        except Exception as e:
+            msg = f"Unexpected error: {e}"
+            print(f"  ERROR: {msg}")
+            ignored_messages.append(msg)
+
+    return accepted, ignored, ignored_messages
+
+
+# ---------------------------------------------------------------------------
+# Sample data for --dry-run
+# ---------------------------------------------------------------------------
+
+def _sample_lastfm_tracks() -> list[dict]:
+    return [
+        {"artist": "Khruangbin", "track": "Maria También", "album": "Con Todo El Mundo", "timestamp_utc": int(time.time()) - 7200},
+        {"artist": "Khruangbin", "track": "Evan Finds the Third Room", "album": "Con Todo El Mundo", "timestamp_utc": int(time.time()) - 7000},
+        {"artist": "Hand Habits", "track": "placeholder", "album": "", "timestamp_utc": int(time.time()) - 6000},
+    ]
+
+
+def _sample_tidal_tracks() -> list[dict]:
+    return [
+        {"artist": "Khruangbin", "track": "Maria También", "album": "Con Todo El Mundo", "tidal_id": "123001", "played_at": None},
+        {"artist": "Khruangbin", "track": "Evan Finds the Third Room", "album": "Con Todo El Mundo", "tidal_id": "123002", "played_at": None},
+        {"artist": "Bill Callahan", "track": "Drover", "album": "Dream River", "tidal_id": "123003", "played_at": None},
+        {"artist": "Ryley Walker", "track": "The Roundabout", "album": "Primrose Green", "tidal_id": "123004", "played_at": None},
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Backfill Tidal-only plays to Last.fm.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__,
+    )
+    parser.add_argument(
+        "--username", "-u",
+        default="sugarsmax",
+        help="Last.fm username (default: sugarsmax)",
+    )
+    parser.add_argument(
+        "--days",
+        type=int,
+        default=7,
+        help="Lookback window in days for Last.fm comparison (default: 7, max: 14)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the gap without submitting any scrobbles",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Ignore cached state from a previous interrupted run",
+    )
+    parser.add_argument(
+        "--max-scrobbles",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Cap the number of scrobbles submitted per run (safety valve)",
+    )
+    parser.add_argument(
+        "--get-session-key",
+        action="store_true",
+        help="Run the Last.fm web-auth flow to mint a session key (run once)",
+    )
+    args = parser.parse_args()
+
+    # -- One-time session key minting --
+    if args.get_session_key:
+        get_lastfm_session_key_interactive()
+        return
+
+    # -- Validate days --
+    if args.days > 14:
+        print(
+            "WARNING: --days > 14. Last.fm rejects scrobbles older than 14 days\n"
+            "         (ignoredMessage code 3).  Capping lookback at 14."
+        )
+        args.days = 14
+
+    now_utc = datetime.now(timezone.utc)
+
+    print("=" * 60)
+    print("Tidal → Last.fm Scrobble Backfill")
+    print("=" * 60)
+    print(f"  Username:       {args.username}")
+    print(f"  Lookback days:  {args.days}")
+    print(f"  Dry run:        {args.dry_run}")
+    print(f"  Max scrobbles:  {args.max_scrobbles or 'unlimited'}")
+    print(f"  Started:        {now_utc.strftime('%Y-%m-%d %H:%M UTC')}")
+
+    # -- Load state --
+    state = {} if args.no_cache else load_state()
+    submitted_hashes: set[str] = set(state.get("submitted_hashes", []))
+    print(f"  Prior submitted hashes in state: {len(submitted_hashes)}")
+
+    # -- Fetch Last.fm scrobbles --
+    print("\n[1] Fetching Last.fm scrobbles…")
+    lastfm_tracks = fetch_lastfm_scrobbles(
+        args.username,
+        args.days,
+        dry_run=args.dry_run,
+        cached_state=state if not args.no_cache else None,
+    )
+    lastfm_key_set = build_lastfm_key_set(lastfm_tracks)
+    print(f"  Last.fm unique (artist, track) pairs: {len(lastfm_key_set)}")
+
+    # Cache for resume
+    if not args.dry_run and not args.no_cache:
+        state["lastfm_tracks"] = {
+            "fetched_at": datetime.now(PACIFIC).isoformat(),
+            "data": lastfm_tracks,
+        }
+        save_state(state)
+
+    # -- Fetch Tidal history --
+    print("\n[2] Fetching Tidal history…")
+    if not args.dry_run and not _TIDALAPI_AVAILABLE:
+        print("  tidalapi not installed — cannot fetch Tidal history.")
+        print("  Install with: pip install tidalapi")
+        print("  Then re-run after completing scripts/spike_tidal_history.py")
+        return
+
+    tidal_session = None if args.dry_run else get_tidal_session()
+    if not args.dry_run and tidal_session is None:
+        print(
+            "  No Tidal session available.\n"
+            "  Run scripts/spike_tidal_history.py first to authenticate.\n"
+            "  Then set TIDAL_REFRESH_TOKEN in .env / GitHub secrets."
+        )
+        return
+
+    tidal_tracks = fetch_tidal_history(
+        tidal_session,
+        args.days,
+        dry_run=args.dry_run,
+    )
+    print(f"  Tidal unique tracks: {len(tidal_tracks)}")
+
+    # -- Compute gap --
+    print("\n[3] Computing gap…")
+    gap_tracks = build_gap(tidal_tracks, lastfm_key_set, submitted_hashes)
+    print(f"  Gap tracks (Tidal-only, not yet submitted): {len(gap_tracks)}")
+
+    if not gap_tracks:
+        print("\nNothing to backfill.")
+        state["last_successful_run"] = now_utc.isoformat()
+        if not args.dry_run:
+            save_state(state)
+        return
+
+    # -- Assign timestamps --
+    gap_tracks = assign_timestamps(gap_tracks, now_utc)
+    synthetic_count = sum(1 for t in gap_tracks if t.get("ts_source") == "synthetic")
+    if synthetic_count:
+        print(
+            f"  Note: {synthetic_count}/{len(gap_tracks)} tracks use synthetic timestamps\n"
+            "        (Tidal did not provide exact play times)."
+        )
+
+    # -- Submit --
+    print(f"\n[4] Submitting {len(gap_tracks)} scrobble(s)…")
+    if not args.dry_run:
+        try:
+            network = get_lastfm_write_network()
+        except ValueError as e:
+            print(f"  ERROR: {e}")
+            return
+
+    accepted, ignored, errors = submit_scrobbles(
+        network if not args.dry_run else None,
+        gap_tracks,
+        dry_run=args.dry_run,
+        max_scrobbles=args.max_scrobbles,
+    )
+
+    if not args.dry_run:
+        print(f"  Submitted: {accepted}  Ignored: {ignored}")
+        if errors:
+            for err in errors:
+                print(f"  Error detail: {err}")
+
+        # Update state: add hashes of successfully submitted tracks
+        new_hashes = [
+            play_hash(t["artist"], t["track"], t.get("tidal_id", ""))
+            for t in gap_tracks[:accepted]
+        ]
+        submitted_hashes.update(new_hashes)
+        state["submitted_hashes"] = list(submitted_hashes)
+        state["last_successful_run"] = now_utc.isoformat()
+        save_state(state)
+        print(f"  State saved ({len(submitted_hashes)} total submitted hashes).")
+    else:
+        print(f"\n[DRY-RUN] Would have submitted {len(gap_tracks)} scrobble(s).")
+
+    print("\nDone.")
+
+
+if __name__ == "__main__":
+    main()
