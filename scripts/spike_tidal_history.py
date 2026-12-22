@@ -18,8 +18,8 @@ Output:
     docs/tidal_history_spike_findings.json for reference.
 
 Requirements:
-    pip install tidalapi
-    (tidalapi is not in requirements.txt until Phase 0 passes)
+    tidalapi (included in requirements.txt since Phase 0):
+        pip install tidalapi  (or: pip install -r requirements.txt)
 """
 
 import argparse
@@ -31,10 +31,9 @@ from pathlib import Path
 
 try:
     import tidalapi
-except ImportError:
+    except ImportError:
     print("ERROR: tidalapi is not installed.")
-    print("Install it with:  pip install tidalapi")
-    print("(It is not yet in requirements.txt; this spike proves it works first.)")
+    print("Install it with:  pip install -r requirements.txt")
     sys.exit(1)
 
 SCRIPT_DIR = Path(__file__).parent
