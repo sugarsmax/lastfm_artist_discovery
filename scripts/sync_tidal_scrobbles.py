@@ -149,6 +149,7 @@ def load_state() -> dict:
     return {
         "last_successful_run": None,
         "submitted_hashes": [],
+        "submitted_tracks": [],
     }
 
 
@@ -1000,13 +1001,26 @@ def main():
             for err in errors:
                 print(f"  Error detail: {err}")
 
-        # Update state: add hashes of successfully submitted tracks
+        # Update state: add hashes and human-readable log of submitted tracks
+        submitted_now = gap_tracks[:accepted]
         new_hashes = [
             play_hash(t["artist"], t["track"], t.get("tidal_id", ""))
-            for t in gap_tracks[:accepted]
+            for t in submitted_now
         ]
         submitted_hashes.update(new_hashes)
         state["submitted_hashes"] = list(submitted_hashes)
+        new_track_records = [
+            {
+                "hash": play_hash(t["artist"], t["track"], t.get("tidal_id", "")),
+                "artist": t["artist"],
+                "track": t["track"],
+                "album": t.get("album", ""),
+                "tidal_id": t.get("tidal_id", ""),
+                "submitted_at": now_utc.isoformat(),
+            }
+            for t in submitted_now
+        ]
+        state.setdefault("submitted_tracks", []).extend(new_track_records)
         state["last_successful_run"] = now_utc.isoformat()
         save_state(state)
         print(f"  State saved ({len(submitted_hashes)} total submitted hashes).")
