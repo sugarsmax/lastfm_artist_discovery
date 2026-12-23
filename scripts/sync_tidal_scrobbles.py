@@ -216,30 +216,55 @@ def fetch_lastfm_scrobbles(
     days: int,
     dry_run: bool = False,
     cached_state: dict | None = None,
+    time_from_override: int | None = None,
+    time_to_override: int | None = None,
 ) -> list[dict]:
     """
-    Fetch recent scrobbles from Last.fm for the given lookback window.
+    Fetch scrobbles from Last.fm.
+
+    By default fetches the last ``days`` days.  Pass ``time_from_override``
+    and ``time_to_override`` (unix UTC ints) to fetch an explicit date range
+    instead — used when the Tidal mix covers a full calendar month that
+    extends further back than ``days``.
 
     Returns a list of dicts with keys: artist, track, album, timestamp_utc (int).
     """
     if dry_run:
-        print(f"[DRY-RUN] Would fetch Last.fm scrobbles for {username} (last {days} days)")
+        label = (
+            f"{time_from_override}…{time_to_override}"
+            if time_from_override
+            else f"last {days} days"
+        )
+        print(f"[DRY-RUN] Would fetch Last.fm scrobbles for {username} ({label})")
         return _sample_lastfm_tracks()
 
-    # Check cache
-    if cached_state and "lastfm_tracks" in cached_state:
-        cached = cached_state["lastfm_tracks"]
-        cached_time = datetime.fromisoformat(cached["fetched_at"])
-        age_hours = (datetime.now(PACIFIC) - cached_time).total_seconds() / 3600
-        if age_hours < 6:
-            print(f"  Using cached Last.fm scrobbles ({age_hours:.1f}h old)")
-            return cached["data"]
-        print("  Cached Last.fm scrobbles are stale, re-fetching…")
+    # Cache is keyed on the default days window; skip it when an explicit
+    # range is requested (the range changes month-to-month).
+    if time_from_override is None:
+        if cached_state and "lastfm_tracks" in cached_state:
+            cached = cached_state["lastfm_tracks"]
+            cached_time = datetime.fromisoformat(cached["fetched_at"])
+            age_hours = (datetime.now(PACIFIC) - cached_time).total_seconds() / 3600
+            if age_hours < 6:
+                print(f"  Using cached Last.fm scrobbles ({age_hours:.1f}h old)")
+                return cached["data"]
+            print("  Cached Last.fm scrobbles are stale, re-fetching…")
 
-    print(f"  Fetching Last.fm scrobbles for {username} (last {days} days)…")
     now = datetime.now(timezone.utc)
-    time_from = int((now - timedelta(days=days)).timestamp())
-    time_to = int(now.timestamp())
+    if time_from_override is not None and time_to_override is not None:
+        time_from = time_from_override
+        time_to = time_to_override
+        from datetime import date as _date
+        from_dt = datetime.fromtimestamp(time_from, tz=timezone.utc)
+        to_dt = datetime.fromtimestamp(time_to, tz=timezone.utc)
+        print(
+            f"  Fetching Last.fm scrobbles for {username} "
+            f"({from_dt.strftime('%b %Y')} full month)…"
+        )
+    else:
+        time_from = int((now - timedelta(days=days)).timestamp())
+        time_to = int(now.timestamp())
+        print(f"  Fetching Last.fm scrobbles for {username} (last {days} days)…")
 
     try:
         network = get_lastfm_read_network()
@@ -410,12 +435,16 @@ def fetch_tidal_history(
     session: "tidalapi.Session",
     days: int,
     dry_run: bool = False,
-) -> list[dict]:
+) -> tuple[list[dict], list[str]]:
     """
     Fetch Tidal listening history from HISTORY_MONTHLY_MIX mixes.
 
-    Returns a list of dicts with keys: artist, track, album, tidal_id, played_at.
-    played_at is always None (Tidal does not expose per-play timestamps).
+    Returns ``(tracks, covered_months)`` where:
+    - ``tracks`` is a list of dicts with keys: artist, track, album, tidal_id, played_at.
+      played_at is always None (Tidal does not expose per-play timestamps).
+    - ``covered_months`` is a list of "Month YYYY" strings for the mix(es) used,
+      e.g. ["November 2026"].  The caller uses this to widen the Last.fm fetch
+      window to the full calendar month rather than a fixed rolling window.
 
     Implementation notes:
     - Tidal's history mixes live in session.user.favorites.mixes() — the user
@@ -423,22 +452,22 @@ def fetch_tidal_history(
     - Each mix page's MIX_HEADER module has a 'mix.mixType' field that tells us
       whether it is HISTORY_MONTHLY_MIX, HISTORY_YEARLY_MIX, etc.
     - Tracks within the mix have no playedAt field (presence-only matching).
-    - We use the current month and the previous month to cover a ~7–14 day window
-      that may span a month boundary.
+    - We use the current month and fall back to the most recent available monthly
+      mix (Tidal only generates a monthly mix after the month ends).
 
     See docs/tidal_history_spike.md for investigation notes.
     """
     if dry_run:
         print(f"[DRY-RUN] Would fetch Tidal history (looking back {days} days)")
-        return _sample_tidal_tracks()
+        return _sample_tidal_tracks(), []
 
     if not _TIDALAPI_AVAILABLE:
         print("  WARNING: tidalapi not installed — Tidal history unavailable.")
-        return []
+        return [], []
 
     if session is None:
         print("  WARNING: No Tidal session — Tidal history unavailable.")
-        return []
+        return [], []
 
     print("  Fetching Tidal listening history…")
 
@@ -457,6 +486,7 @@ def fetch_tidal_history(
     history_mix_types = {"HISTORY_MONTHLY_MIX", "HISTORY_ALLTIME_MIX"}
     tracks: list[dict] = []
     found_mix_ids: list[str] = []
+    covered_months: list[str] = []
 
     # Collect ALL monthly history mixes so we can fall back if needed
     all_monthly_mixes: list[tuple[str, str]] = []  # (mix_id, title)
@@ -477,7 +507,7 @@ def fetch_tidal_history(
             "  Open the Tidal app, go to My Collection > Mixes,\n"
             "  and save (heart) your 'My History' mixes to make them accessible."
         )
-        return []
+        return [], []
 
     for mix_id in mix_ids:
         mix_type, title = _get_mix_type_from_page(session, mix_id)
@@ -491,6 +521,8 @@ def fetch_tidal_history(
         found_mix_ids.append(mix_id)
         mix_tracks = _get_tracks_from_mix_page(session, mix_id)
         tracks.extend(mix_tracks)
+        if mix_type == "HISTORY_MONTHLY_MIX" and title:
+            covered_months.append(title)
         print(f"    {len(mix_tracks)} tracks from {title!r}")
 
     # Fall back: if no mix matched the target window (e.g. current month hasn't
@@ -512,6 +544,7 @@ def fetch_tidal_history(
         )
         mix_tracks = _get_tracks_from_mix_page(session, fallback_id)
         tracks.extend(mix_tracks)
+        covered_months.append(fallback_title)
         print(f"    {len(mix_tracks)} tracks from {fallback_title!r} (fallback)")
 
     if not tracks:
@@ -522,7 +555,7 @@ def fetch_tidal_history(
     else:
         print(f"  Total Tidal history tracks: {len(tracks)}")
 
-    return tracks
+    return tracks, covered_months
 
 
 def _parse_tidal_track(item) -> dict | None:
@@ -857,27 +890,8 @@ def main():
     submitted_hashes: set[str] = set(state.get("submitted_hashes", []))
     print(f"  Prior submitted hashes in state: {len(submitted_hashes)}")
 
-    # -- Fetch Last.fm scrobbles --
-    print("\n[1] Fetching Last.fm scrobbles…")
-    lastfm_tracks = fetch_lastfm_scrobbles(
-        args.username,
-        args.days,
-        dry_run=args.dry_run,
-        cached_state=state if not args.no_cache else None,
-    )
-    lastfm_key_set = build_lastfm_key_set(lastfm_tracks)
-    print(f"  Last.fm unique (artist, track) pairs: {len(lastfm_key_set)}")
-
-    # Cache for resume
-    if not args.dry_run and not args.no_cache:
-        state["lastfm_tracks"] = {
-            "fetched_at": datetime.now(PACIFIC).isoformat(),
-            "data": lastfm_tracks,
-        }
-        save_state(state)
-
-    # -- Fetch Tidal history --
-    print("\n[2] Fetching Tidal history…")
+    # -- Fetch Tidal history first so we know which calendar month to cover --
+    print("\n[1] Fetching Tidal history…")
     if not args.dry_run and not _TIDALAPI_AVAILABLE:
         print("  tidalapi not installed — cannot fetch Tidal history.")
         print("  Install with: pip install tidalapi")
@@ -893,16 +907,59 @@ def main():
         )
         return
 
-    tidal_tracks = fetch_tidal_history(
+    tidal_tracks, covered_months = fetch_tidal_history(
         tidal_session,
         args.days,
         dry_run=args.dry_run,
     )
     print(f"  Tidal unique tracks: {len(tidal_tracks)}")
 
+    # -- Determine Last.fm fetch window --
+    # If the Tidal mix covers a full calendar month (e.g. November 2026), fetch
+    # Last.fm for that entire month so we don't falsely flag tracks that were
+    # already scrobbled earlier in the month.
+    lastfm_time_from: int | None = None
+    lastfm_time_to: int | None = None
+    if covered_months and not args.dry_run:
+        try:
+            # Use the earliest covered month as the start of the window
+            covered_dts = [
+                datetime.strptime(m, "%B %Y").replace(tzinfo=timezone.utc)
+                for m in covered_months
+            ]
+            earliest = min(covered_dts)
+            # Start = first day of that month 00:00 UTC
+            lastfm_time_from = int(earliest.replace(day=1).timestamp())
+            # End = now (not end-of-month, to include any same-month scrobbles
+            # the user made from non-Tidal sources)
+            lastfm_time_to = int(now_utc.timestamp())
+        except ValueError:
+            pass  # fall back to rolling window
+
+    # -- Fetch Last.fm scrobbles --
+    print("\n[2] Fetching Last.fm scrobbles…")
+    lastfm_tracks = fetch_lastfm_scrobbles(
+        args.username,
+        args.days,
+        dry_run=args.dry_run,
+        cached_state=state if not args.no_cache else None,
+        time_from_override=lastfm_time_from,
+        time_to_override=lastfm_time_to,
+    )
+    lastfm_key_set = build_lastfm_key_set(lastfm_tracks)
+    print(f"  Last.fm unique (artist, track) pairs: {len(lastfm_key_set)}")
+
+    # Cache for resume (only for the default rolling window)
+    if not args.dry_run and not args.no_cache and lastfm_time_from is None:
+        state["lastfm_tracks"] = {
+            "fetched_at": datetime.now(PACIFIC).isoformat(),
+            "data": lastfm_tracks,
+        }
+        save_state(state)
+
     # -- Compute gap --
     print("\n[3] Computing gap…")
-    gap_tracks = build_gap(tidal_tracks, lastfm_key_set, submitted_hashes)
+    gap_tracks = build_gap(tidal_tracks, lastfm_key_set, submitted_hashes)  # type: ignore[arg-type]
     print(f"  Gap tracks (Tidal-only, not yet submitted): {len(gap_tracks)}")
 
     if not gap_tracks:
