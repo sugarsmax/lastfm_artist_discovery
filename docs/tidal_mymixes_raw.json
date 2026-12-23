@@ -1,0 +1,603 @@
+{
+  "selfLink": null,
+  "id": "eyJwIjoiY2Y4OGYzZjItNDRjYy00ZDVmLTgxNzMtNGNiMzdiZjIyZmJlIiwicFYiOjE2fQ==",
+  "title": "My Mix",
+  "rows": [
+    {
+      "modules": [
+        {
+          "id": "eyJwIjoiY2Y4OGYzZjItNDRjYy00ZDVmLTgxNzMtNGNiMzdiZjIyZmJlIiwicFYiOjE2LCJtIjoiYmU5YTIwNjctMDAxYy00YTBjLWJiYzItNWU0ODdkNWEwYzQxIiwibVYiOjIsIm1IIjoiNWUxYmUzOWMifQ==",
+          "type": "MIX_LIST",
+          "width": 100,
+          "scroll": "VERTICAL",
+          "title": "",
+          "description": "",
+          "showMore": null,
+          "listFormat": null,
+          "pagedList": {
+            "dataApiPath": "pages/data/511992bd-800b-4a85-9a25-4c2eeeefdb6b",
+            "limit": 20,
+            "offset": 0,
+            "totalNumberOfItems": 15,
+            "items": [
+              {
+                "id": "0168d3fbf3feb3edbc7d1c717ab8f6",
+                "title": "My Daily Discovery",
+                "subTitle": "Songs by new and familiar artists inspired by your listening. Updates every morning.",
+                "description": null,
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Daily Discovery",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMAC/CAEQCCIDMzU3KgcjRjlBMTkyMAQ?token=1c2ff6be7b1f19d3920a8e06ba8e5749624d4d59"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAF/CAEQCCIDMzU3KgcjRjlBMTkyMAQ?token=7d9be1bba5af8c6e18d61b7ddca03dd3decc7d3e"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwL/CAEQCCIDMzU3KgcjRjlBMTkyMAQ?token=9131572bee7cc9d4c57263c04be5d3a6be57127f"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DISCOVERY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "00291d9d5e18b555190df19931f1ad",
+                "title": "My Mix 1",
+                "subTitle": "Deftones, Dead Poet Society, A Perfect Circle and more",
+                "description": "Modern Nu-Metal and Alternative Heavy Rock",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 1",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJGRjZmM0ZDQ3L2I1Y2UvNGM4ZS84MDM2L2FhY2E1NWI4YTM1ZBokM2ViZGYyYmQvNDM3Mi80YTcwLzkwZDkvZmYwYmUwNzBjY2ZkGiRjODk1ZGY5NC9jOGQ4LzQ4NzEvYmNmMy85MmU5YWYzZThkMzgiATEqByM5RjU0QjMwAg?token=595acde1fae8c7f271bc67c09e5590236abd932f"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJGRjZmM0ZDQ3L2I1Y2UvNGM4ZS84MDM2L2FhY2E1NWI4YTM1ZBokM2ViZGYyYmQvNDM3Mi80YTcwLzkwZDkvZmYwYmUwNzBjY2ZkGiRjODk1ZGY5NC9jOGQ4LzQ4NzEvYmNmMy85MmU5YWYzZThkMzgiATEqByM5RjU0QjMwAg?token=528247cfdb9f3f5a1d3fa52da1497a81fe70abc1"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJGRjZmM0ZDQ3L2I1Y2UvNGM4ZS84MDM2L2FhY2E1NWI4YTM1ZBokM2ViZGYyYmQvNDM3Mi80YTcwLzkwZDkvZmYwYmUwNzBjY2ZkGiRjODk1ZGY5NC9jOGQ4LzQ4NzEvYmNmMy85MmU5YWYzZThkMzgiATEqByM5RjU0QjMwAg?token=72ca284e1201937b33d17811896e310fdc79b216"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "002bdb521c77d6f123e123473abb1c",
+                "title": "My Mix 2",
+                "subTitle": "Mad Season, Jane's Addiction, The Cult and more",
+                "description": "Alternative Rock and Post-Punk Legacy",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 2",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJDE1M2Q4ZGEyLzdlMjgvNGU1Ny84ZmZjLzk4YzQxOGFkY2E2OBokY2QzZDI4MGMvMTkwNi80OTM1L2E0MmMvYTQ5NjNhZTQzOWQzGiRjMDc4MWVhZS8xYjVkLzRkY2MvYWU4Zi9jNGFjMjYzYzUxNjYiATIqByNFQUM5OEYwAg?token=86cc4f8a4b636ad87c047b8257843eedd6ca2d21"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJDE1M2Q4ZGEyLzdlMjgvNGU1Ny84ZmZjLzk4YzQxOGFkY2E2OBokY2QzZDI4MGMvMTkwNi80OTM1L2E0MmMvYTQ5NjNhZTQzOWQzGiRjMDc4MWVhZS8xYjVkLzRkY2MvYWU4Zi9jNGFjMjYzYzUxNjYiATIqByNFQUM5OEYwAg?token=0955236828913beb758937ea27a9901eb182142a"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJDE1M2Q4ZGEyLzdlMjgvNGU1Ny84ZmZjLzk4YzQxOGFkY2E2OBokY2QzZDI4MGMvMTkwNi80OTM1L2E0MmMvYTQ5NjNhZTQzOWQzGiRjMDc4MWVhZS8xYjVkLzRkY2MvYWU4Zi9jNGFjMjYzYzUxNjYiATIqByNFQUM5OEYwAg?token=9f4c50eb6a49e8f6d8f8f337671695f2e3d5a2d1"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "002ad64680e89b1873d0e7b3c1454a",
+                "title": "My Mix 3",
+                "subTitle": "All Them Witches, Truckfighters, Kyuss and more",
+                "description": "Stoner Rock, Doom and Sludge Metal",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 3",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJGYwMzkyZDlmL2NkYmUvNGM0Ni85Yjg5L2JlMTE5ZTI0NWQ1NhokNGQyNzNjNDAvMzgxMC80YTIyLzhjYzEvOWEzZWQ2OWQ1YjY4GiQ4YjYyMmI4NC9jYWIyLzRhM2YvODNlOS84MTk1ODdmYTE4MWMiATMqByNFQ0REQjcwAg?token=ae806030a47066a6dc202dd7056403156c8c6d34"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJGYwMzkyZDlmL2NkYmUvNGM0Ni85Yjg5L2JlMTE5ZTI0NWQ1NhokNGQyNzNjNDAvMzgxMC80YTIyLzhjYzEvOWEzZWQ2OWQ1YjY4GiQ4YjYyMmI4NC9jYWIyLzRhM2YvODNlOS84MTk1ODdmYTE4MWMiATMqByNFQ0REQjcwAg?token=130b39ffcd789db89b9dab7caef751d961dc36c2"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJGYwMzkyZDlmL2NkYmUvNGM0Ni85Yjg5L2JlMTE5ZTI0NWQ1NhokNGQyNzNjNDAvMzgxMC80YTIyLzhjYzEvOWEzZWQ2OWQ1YjY4GiQ4YjYyMmI4NC9jYWIyLzRhM2YvODNlOS84MTk1ODdmYTE4MWMiATMqByNFQ0REQjcwAg?token=91cfd8b7347e4faf2555dbe7d24889b94590a901"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "002dcea5870c7c6a2d65ad41ed4cf8",
+                "title": "My Mix 4",
+                "subTitle": "Dope Lemon, The Bright Light Social Hour, Temples and more",
+                "description": "Contemporary Indie Rock and Folk",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 4",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJGNlOTNmZDkwLzkwZTMvNGJhMi9iMTMzL2EyZTkwMmQ5NGQzNRokZjU0OTUxMjEvM2EzZS80OGY0Lzg2NDYvZTQwZmM3MDA3MjJiGiQwY2ZlZTcxNy8wMDIwLzQxNzcvYTk5ZC85NDI1ZTI5ZGVkZWUiATQqByM4M0QxRUUwAg?token=2ea9048e286eaa729a80365e8459b80729c10901"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJGNlOTNmZDkwLzkwZTMvNGJhMi9iMTMzL2EyZTkwMmQ5NGQzNRokZjU0OTUxMjEvM2EzZS80OGY0Lzg2NDYvZTQwZmM3MDA3MjJiGiQwY2ZlZTcxNy8wMDIwLzQxNzcvYTk5ZC85NDI1ZTI5ZGVkZWUiATQqByM4M0QxRUUwAg?token=6c9d0d062cdad784498f66a5ab062c36c66cf96c"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJGNlOTNmZDkwLzkwZTMvNGJhMi9iMTMzL2EyZTkwMmQ5NGQzNRokZjU0OTUxMjEvM2EzZS80OGY0Lzg2NDYvZTQwZmM3MDA3MjJiGiQwY2ZlZTcxNy8wMDIwLzQxNzcvYTk5ZC85NDI1ZTI5ZGVkZWUiATQqByM4M0QxRUUwAg?token=eefd02d10088f027e32eb83d25022e9adc589527"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "0029cfb5ea662bc1bfc8e2e0485fca",
+                "title": "My Mix 5",
+                "subTitle": "INXS, Tears For Fears, Sheryl Crow and more",
+                "description": "Classic Rock and Pop Anthems",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 5",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJGExZTk4MzNhLzZmYTEvNGQ2ZC9hMWI1LzJiZmNiOTgyNDhlZRokZjZlOTYyYTcvMzhmZC80YzM4L2EyNmQvODE3MDNjMDkzZWM1GiQxZDNlZjFjMi83YmE5LzRlMWEvOGEyMC9kMGFiMGFmOWQ1ZDciATUqByNFM0NEOUUwAg?token=ae5ed2671c46725f130667344aa45ada5d858439"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJGExZTk4MzNhLzZmYTEvNGQ2ZC9hMWI1LzJiZmNiOTgyNDhlZRokZjZlOTYyYTcvMzhmZC80YzM4L2EyNmQvODE3MDNjMDkzZWM1GiQxZDNlZjFjMi83YmE5LzRlMWEvOGEyMC9kMGFiMGFmOWQ1ZDciATUqByNFM0NEOUUwAg?token=b83d3c349f63d260ff4b36fb38f4152ed729b874"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJGExZTk4MzNhLzZmYTEvNGQ2ZC9hMWI1LzJiZmNiOTgyNDhlZRokZjZlOTYyYTcvMzhmZC80YzM4L2EyNmQvODE3MDNjMDkzZWM1GiQxZDNlZjFjMi83YmE5LzRlMWEvOGEyMC9kMGFiMGFmOWQ1ZDciATUqByNFM0NEOUUwAg?token=98e43d833250a727e0fb0ceb9dd38d95bca28259"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "00269892d9f4c8f55b61d6d657da2c",
+                "title": "My Mix 6",
+                "subTitle": "Death From Above 1979, Amy Winehouse, Tame Impala and more",
+                "description": "2000s Indie Rock and Electropop",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 6",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJGYwMDNkYWIxL2I2YWMvNDk4My84MTE2LzFjYTNlNWM5NDUwYRokYTNlYzkwMDIvZTU0NC80ODk2L2E1NjAvYzU3NDA0Y2RiZmM0GiRhY2UzMjAzZS85YzE1LzQ1MjcvYWM0ZS85ZDJjNGEzMjdkYTQiATYqByNCNjU1NDkwAg?token=21592a7238aa06590a4abc208c1825bb33a191f5"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJGYwMDNkYWIxL2I2YWMvNDk4My84MTE2LzFjYTNlNWM5NDUwYRokYTNlYzkwMDIvZTU0NC80ODk2L2E1NjAvYzU3NDA0Y2RiZmM0GiRhY2UzMjAzZS85YzE1LzQ1MjcvYWM0ZS85ZDJjNGEzMjdkYTQiATYqByNCNjU1NDkwAg?token=83ab75f4988d2722765e219cf357a328a7d8d3bc"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJGYwMDNkYWIxL2I2YWMvNDk4My84MTE2LzFjYTNlNWM5NDUwYRokYTNlYzkwMDIvZTU0NC80ODk2L2E1NjAvYzU3NDA0Y2RiZmM0GiRhY2UzMjAzZS85YzE1LzQ1MjcvYWM0ZS85ZDJjNGEzMjdkYTQiATYqByNCNjU1NDkwAg?token=70b4bbf8881ec0b3b41d0be2d4795d039c531114"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "0020cad3dba60d2846f78d191ede03",
+                "title": "My Mix 7",
+                "subTitle": "Johann Pachelbel, Georg Philipp Telemann, Antonio Vivaldi and more",
+                "description": "Essential Classical and Orchestral Masterworks",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 7",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJDMzZTNhYTc1LzZmYzAvNGExYi85YWIzLzQ3NDUzMGE3MjBmYRokNDE2NTgxN2UvMGZiYS80NDViL2JlNjAvM2JjYTg1OWMwZDBjGiQ1OWFjNTNhZS8wZDAwLzRjNDIvOWNiYi9lMjlkZjM0YzRhMzciATcqByNFRUREQUIwAg?token=c52dcd53e5910de7268003457e886ac89572295f"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJDMzZTNhYTc1LzZmYzAvNGExYi85YWIzLzQ3NDUzMGE3MjBmYRokNDE2NTgxN2UvMGZiYS80NDViL2JlNjAvM2JjYTg1OWMwZDBjGiQ1OWFjNTNhZS8wZDAwLzRjNDIvOWNiYi9lMjlkZjM0YzRhMzciATcqByNFRUREQUIwAg?token=f2dd1f618fd619c6465a26982a90f6b6025c73e9"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJDMzZTNhYTc1LzZmYzAvNGExYi85YWIzLzQ3NDUzMGE3MjBmYRokNDE2NTgxN2UvMGZiYS80NDViL2JlNjAvM2JjYTg1OWMwZDBjGiQ1OWFjNTNhZS8wZDAwLzRjNDIvOWNiYi9lMjlkZjM0YzRhMzciATcqByNFRUREQUIwAg?token=1123950272be9f6296324b4b0637c1ec4a0e9d28"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "0027b87ac61c026b1ed68a74b5842b",
+                "title": "My Mix 8",
+                "subTitle": "Frankie Valli, Sweet, The Rolling Stones and more",
+                "description": "Classic Rock and Folk Pioneers",
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Mix 8",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 320,
+                    "height": 320,
+                    "url": "https://images.tidal.com/0/EMACGMACIKABKKAB/CAEaJGQ4Mjk4YTQzLzNmYjIvNDBmMS9iYTBjL2UzYjIxYjVlMjZmYRokODg1MGE5OGIvMjg5NC80Zjk0L2IxOTUvZmFlMjFiMzMzZDgxGiRhMDUyMmUzYS9lNjc3LzQ1NzEvOWZmNC9lNGY5N2E0ZTRhZjciATgqByNFN0M5QzYwAg?token=ff1c74a2189f33c4da350ff4be26b33a028edf2e"
+                  },
+                  "MEDIUM": {
+                    "width": 640,
+                    "height": 640,
+                    "url": "https://images.tidal.com/0/EIAFGIAFIMACKMAC/CAEaJGQ4Mjk4YTQzLzNmYjIvNDBmMS9iYTBjL2UzYjIxYjVlMjZmYRokODg1MGE5OGIvMjg5NC80Zjk0L2IxOTUvZmFlMjFiMzMzZDgxGiRhMDUyMmUzYS9lNjc3LzQ1NzEvOWZmNC9lNGY5N2E0ZTRhZjciATgqByNFN0M5QzYwAg?token=5198429747cc5d9ffd005db8cef3292ce3d6e79f"
+                  },
+                  "LARGE": {
+                    "width": 1500,
+                    "height": 1500,
+                    "url": "https://images.tidal.com/0/ENwLGNwLIO4FKO4F/CAEaJGQ4Mjk4YTQzLzNmYjIvNDBmMS9iYTBjL2UzYjIxYjVlMjZmYRokODg1MGE5OGIvMjg5NC80Zjk0L2IxOTUvZmFlMjFiMzMzZDgxGiRhMDUyMmUzYS9lNjc3LzQ1NzEvOWZmNC9lNGY5N2E0ZTRhZjciATgqByNFN0M5QzYwAg?token=4ddb81501e6ac212aff187674e25be78ade91860"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "0041fbfb49710923f423d0645fe6e8",
+                "title": "My Video Mix 1",
+                "subTitle": "Foo Fighters, System Of A Down, Soundgarden and more",
+                "description": null,
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Video Mix 1",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 427,
+                    "height": 427,
+                    "url": "https://images.tidal.com/0/EKsDGKsDIMACKNYB/CAEQARokMGViZDIzMWQvNmQ4NS80OGVlL2E3NzcvNzcxMjg0MDFmMWRiGiRlZDU5M2RlOS9hZGM3LzQ0YzUvYTYxMy85MjA4ZDM4NWQwZjUaJDRkNWYyZWZkLzc0ZDUvNGM5Yy9iZDUxLzExYmU2ZWQ4MDIzMCIBMSoHIzUzN0NCMzAC?token=25a6d79dbd64b9d62fbe53118df795b970562f12"
+                  },
+                  "MEDIUM": {
+                    "width": 854,
+                    "height": 854,
+                    "url": "https://images.tidal.com/0/ENYGGNYGIIAFKKwD/CAEQARokMGViZDIzMWQvNmQ4NS80OGVlL2E3NzcvNzcxMjg0MDFmMWRiGiRlZDU5M2RlOS9hZGM3LzQ0YzUvYTYxMy85MjA4ZDM4NWQwZjUaJDRkNWYyZWZkLzc0ZDUvNGM5Yy9iZDUxLzExYmU2ZWQ4MDIzMCIBMSoHIzUzN0NCMzAC?token=8bc2b66dc4fde03cb2b1713fc6ea79de16e5d567"
+                  },
+                  "LARGE": {
+                    "width": 1440,
+                    "height": 1440,
+                    "url": "https://images.tidal.com/0/EKALGKALILgIKNAF/CAEQARokMGViZDIzMWQvNmQ4NS80OGVlL2E3NzcvNzcxMjg0MDFmMWRiGiRlZDU5M2RlOS9hZGM3LzQ0YzUvYTYxMy85MjA4ZDM4NWQwZjUaJDRkNWYyZWZkLzc0ZDUvNGM5Yy9iZDUxLzExYmU2ZWQ4MDIzMCIBMSoHIzUzN0NCMzAC?token=8ba08fad176c53c42e5400eaf73404931379e413"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "VIDEO_DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "0043322c6162af803be4b57d7c2e3c",
+                "title": "My Video Mix 2",
+                "subTitle": "Smashing Pumpkins, Dinosaur Jr., Hole and more",
+                "description": null,
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Video Mix 2",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 427,
+                    "height": 427,
+                    "url": "https://images.tidal.com/0/EKsDGKsDIMACKNYB/CAEQARokMGYwNjhlMzEvMTcxNC80NzhhL2IwNTYvYTZmNzU4YmRkOWQwGiRhMGE5ZWMxMi9mNTYyLzRjNTYvOTgwZi9iYzQ5Y2Y1NmFiYTgaJDYyZTIxYTE3LzMzYjMvNDM1MC85MWFlLzZmOTQxMDBiNDYwNiIBMioHIzUzOUFCMzAC?token=b330d94865cc348d4b2bda09876430ff82988356"
+                  },
+                  "MEDIUM": {
+                    "width": 854,
+                    "height": 854,
+                    "url": "https://images.tidal.com/0/ENYGGNYGIIAFKKwD/CAEQARokMGYwNjhlMzEvMTcxNC80NzhhL2IwNTYvYTZmNzU4YmRkOWQwGiRhMGE5ZWMxMi9mNTYyLzRjNTYvOTgwZi9iYzQ5Y2Y1NmFiYTgaJDYyZTIxYTE3LzMzYjMvNDM1MC85MWFlLzZmOTQxMDBiNDYwNiIBMioHIzUzOUFCMzAC?token=a9f4a0009c477e7aedcc38e43345da9b047bc1df"
+                  },
+                  "LARGE": {
+                    "width": 1440,
+                    "height": 1440,
+                    "url": "https://images.tidal.com/0/EKALGKALILgIKNAF/CAEQARokMGYwNjhlMzEvMTcxNC80NzhhL2IwNTYvYTZmNzU4YmRkOWQwGiRhMGE5ZWMxMi9mNTYyLzRjNTYvOTgwZi9iYzQ5Y2Y1NmFiYTgaJDYyZTIxYTE3LzMzYjMvNDM1MC85MWFlLzZmOTQxMDBiNDYwNiIBMioHIzUzOUFCMzAC?token=f25829d3f9f5844fc191412c759a67738395a65d"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "VIDEO_DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "0042b833326e3b4671c8321831d718",
+                "title": "My Video Mix 3",
+                "subTitle": "V\u00edkingur \u00d3lafsson, Yuja Wang, Alice Sara Ott and more",
+                "description": null,
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Video Mix 3",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 427,
+                    "height": 427,
+                    "url": "https://images.tidal.com/0/EKsDGKsDIMACKNYB/CAEQARokYzA4ZmMyYjYvYjNlOS80MjNmLzkwYWEvMDcwNzlkMGNiMDE0GiQzZTIxYWMxZi83NGI3LzQwYzgvYWNjZS84NDhlOWZkMDIyY2IaJGNlZDU4ZTc5LzUwNDgvNDExZC85ZTBiLzAyYWE1YTI5NTM3NCIBMyoHI0VEQ0NDOTAC?token=8bbf7e8a316dd1c68c485c9b894f9e59d5eee0d9"
+                  },
+                  "MEDIUM": {
+                    "width": 854,
+                    "height": 854,
+                    "url": "https://images.tidal.com/0/ENYGGNYGIIAFKKwD/CAEQARokYzA4ZmMyYjYvYjNlOS80MjNmLzkwYWEvMDcwNzlkMGNiMDE0GiQzZTIxYWMxZi83NGI3LzQwYzgvYWNjZS84NDhlOWZkMDIyY2IaJGNlZDU4ZTc5LzUwNDgvNDExZC85ZTBiLzAyYWE1YTI5NTM3NCIBMyoHI0VEQ0NDOTAC?token=f31fc3186e6b69baafb3410da499ffd4730fa32b"
+                  },
+                  "LARGE": {
+                    "width": 1440,
+                    "height": 1440,
+                    "url": "https://images.tidal.com/0/EKALGKALILgIKNAF/CAEQARokYzA4ZmMyYjYvYjNlOS80MjNmLzkwYWEvMDcwNzlkMGNiMDE0GiQzZTIxYWMxZi83NGI3LzQwYzgvYWNjZS84NDhlOWZkMDIyY2IaJGNlZDU4ZTc5LzUwNDgvNDExZC85ZTBiLzAyYWE1YTI5NTM3NCIBMyoHI0VEQ0NDOTAC?token=353376215384acfc48e5fede794c816f7709d773"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "VIDEO_DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "0049990ce4b281f38b547767b54f4a",
+                "title": "My Video Mix 4",
+                "subTitle": "Simple Minds, George Michael, Lenny Kravitz and more",
+                "description": null,
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Video Mix 4",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 427,
+                    "height": 427,
+                    "url": "https://images.tidal.com/0/EKsDGKsDIMACKNYB/CAEQARokNTQxMjlkNWUvMzNkYy80ZDZmL2JiNTcvNzRlYWY5ZWRiYTdmGiRjNWUxZTY0Yi82NzE2LzQxZWUvYThlOS80NjcyZTMzY2JkMjcaJDQzYTI2N2MxL2UyMjEvNGM5Ny84ZGVjL2M1NjI2Mzg5NzNjOSIBNCoHI0NCNUI1MTAC?token=ac2800ebfe7f7ef3a097d67f249f5414d64e2255"
+                  },
+                  "MEDIUM": {
+                    "width": 854,
+                    "height": 854,
+                    "url": "https://images.tidal.com/0/ENYGGNYGIIAFKKwD/CAEQARokNTQxMjlkNWUvMzNkYy80ZDZmL2JiNTcvNzRlYWY5ZWRiYTdmGiRjNWUxZTY0Yi82NzE2LzQxZWUvYThlOS80NjcyZTMzY2JkMjcaJDQzYTI2N2MxL2UyMjEvNGM5Ny84ZGVjL2M1NjI2Mzg5NzNjOSIBNCoHI0NCNUI1MTAC?token=808ed3d3e6ca081f7ededd796f99a4951ee5b046"
+                  },
+                  "LARGE": {
+                    "width": 1440,
+                    "height": 1440,
+                    "url": "https://images.tidal.com/0/EKALGKALILgIKNAF/CAEQARokNTQxMjlkNWUvMzNkYy80ZDZmL2JiNTcvNzRlYWY5ZWRiYTdmGiRjNWUxZTY0Yi82NzE2LzQxZWUvYThlOS80NjcyZTMzY2JkMjcaJDQzYTI2N2MxL2UyMjEvNGM5Ny84ZGVjL2M1NjI2Mzg5NzNjOSIBNCoHI0NCNUI1MTAC?token=1d23b815a858b56264379bbb3a4123ceff4d4ee6"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "VIDEO_DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "004284902775122df46b5dd3c40ddb",
+                "title": "My Video Mix 5",
+                "subTitle": "Queens Of The Stone Age, The Black Keys, Kings Of Leon and more",
+                "description": null,
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Video Mix 5",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 427,
+                    "height": 427,
+                    "url": "https://images.tidal.com/0/EKsDGKsDIMACKNYB/CAEQARokMmNjMGQwM2YvY2QwZi80MTNjLzg2OTYvMDFiNTQ3MjRkN2RiGiRiZjY2N2MyOS9lZDgzLzQ3OGEvYjk4OS9mOTRkOGU1MWU1ODUaJDRiOGNkYWIzLzUzODMvNDliNi9iOTYxLzBkNjE1OTQ4MmYwYSIBNSoHIzk4Q0VDMTAC?token=da1d0f65a5fcd9a165aaf2bfec798acfa66a0734"
+                  },
+                  "MEDIUM": {
+                    "width": 854,
+                    "height": 854,
+                    "url": "https://images.tidal.com/0/ENYGGNYGIIAFKKwD/CAEQARokMmNjMGQwM2YvY2QwZi80MTNjLzg2OTYvMDFiNTQ3MjRkN2RiGiRiZjY2N2MyOS9lZDgzLzQ3OGEvYjk4OS9mOTRkOGU1MWU1ODUaJDRiOGNkYWIzLzUzODMvNDliNi9iOTYxLzBkNjE1OTQ4MmYwYSIBNSoHIzk4Q0VDMTAC?token=9cb6cfa18e53f2025c5fad7a58191c3a26fd33dd"
+                  },
+                  "LARGE": {
+                    "width": 1440,
+                    "height": 1440,
+                    "url": "https://images.tidal.com/0/EKALGKALILgIKNAF/CAEQARokMmNjMGQwM2YvY2QwZi80MTNjLzg2OTYvMDFiNTQ3MjRkN2RiGiRiZjY2N2MyOS9lZDgzLzQ3OGEvYjk4OS9mOTRkOGU1MWU1ODUaJDRiOGNkYWIzLzUzODMvNDliNi9iOTYxLzBkNjE1OTQ4MmYwYSIBNSoHIzk4Q0VDMTAC?token=33ea5a36edd8086666fd81a44a3e71ceeb745b8b"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "VIDEO_DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              },
+              {
+                "id": "004ec23aae43d7ec227775b2a4b291",
+                "title": "My Video Mix 6",
+                "subTitle": "Norah Jones, Eva Cassidy, Diana Krall and more",
+                "description": null,
+                "graphic": {
+                  "type": "SQUARES_GRID",
+                  "text": "My Video Mix 6",
+                  "images": [
+                    {
+                      "id": "dummy-placeholder",
+                      "vibrantColor": "#FFFFFF",
+                      "type": "ARTIST"
+                    }
+                  ]
+                },
+                "images": {
+                  "SMALL": {
+                    "width": 427,
+                    "height": 427,
+                    "url": "https://images.tidal.com/0/EKsDGKsDIMACKNYB/CAEQARokY2FmMjJlMWUvOGJmNy80ODJmL2E3MjIvZjdjYTgyMTc1OTkxGiRjZjY1ZjcyYi9kYmYyLzRlYzkvYmEyZC83YjA0MzlmNTg1YWUaJDUxOWFlMmZhL2Y5ZTEvNGE4OS9iNDMxL2VhMWUwNGJlNzMwOCIBNioHI0UxQ0Q4MDAC?token=afdd540f1e54bb0ec66255b5585ad3ce7e93f92a"
+                  },
+                  "MEDIUM": {
+                    "width": 854,
+                    "height": 854,
+                    "url": "https://images.tidal.com/0/ENYGGNYGIIAFKKwD/CAEQARokY2FmMjJlMWUvOGJmNy80ODJmL2E3MjIvZjdjYTgyMTc1OTkxGiRjZjY1ZjcyYi9kYmYyLzRlYzkvYmEyZC83YjA0MzlmNTg1YWUaJDUxOWFlMmZhL2Y5ZTEvNGE4OS9iNDMxL2VhMWUwNGJlNzMwOCIBNioHI0UxQ0Q4MDAC?token=8f7162e81423335f171b3f068a1a007dfa0b8efb"
+                  },
+                  "LARGE": {
+                    "width": 1440,
+                    "height": 1440,
+                    "url": "https://images.tidal.com/0/EKALGKALILgIKNAF/CAEQARokY2FmMjJlMWUvOGJmNy80ODJmL2E3MjIvZjdjYTgyMTc1OTkxGiRjZjY1ZjcyYi9kYmYyLzRlYzkvYmEyZC83YjA0MzlmNTg1YWUaJDUxOWFlMmZhL2Y5ZTEvNGE4OS9iNDMxL2VhMWUwNGJlNzMwOCIBNioHI0UxQ0Q4MDAC?token=bd4e2a517e5b50186a6a9bb78047da8cc783b7d4"
+                  }
+                },
+                "sharingImages": null,
+                "mixType": "VIDEO_DAILY_MIX",
+                "contentBehavior": "UNRESTRICTED",
+                "shortSubtitle": "Created by TIDAL"
+              }
+            ]
+          },
+          "supportsPaging": false,
+          "layout": null,
+          "quickPlay": true,
+          "preTitle": null
+        }
+      ]
+    }
+  ]
+}
