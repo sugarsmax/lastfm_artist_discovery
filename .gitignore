@@ -40,6 +40,13 @@ venv.bak/
 # App Data
 data/state.json
 data/familiar_state.json
+data/scrobble_sync_state.json
+
+# Tidal OAuth session tokens (contains refresh token — never commit)
+.tidal_session.json
+
+# Spike output
+docs/tidal_history_spike_findings.json
 
 # Extension build artifacts
 tools/open-in-github-pages/*.vsix
