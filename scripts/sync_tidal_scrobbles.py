@@ -362,24 +362,69 @@ def get_tidal_session() -> "tidalapi.Session | None":
     return None
 
 
+def _get_mix_type_from_page(session: "tidalapi.Session", mix_id: str) -> tuple[str, str]:
+    """
+    Fetch a mix page and return (mixType, title) from its MIX_HEADER module.
+    mixType is e.g. 'HISTORY_MONTHLY_MIX'; title is e.g. 'November 2026'.
+    Returns ('', '') on failure.
+    """
+    try:
+        resp = session.request.request(
+            "GET", "pages/mix",
+            params={"mixId": mix_id, "deviceType": "BROWSER"},
+        )
+        body = resp.json()
+        first_mod = body.get("rows", [{}])[0].get("modules", [{}])[0]
+        mix_obj = first_mod.get("mix", {})
+        return mix_obj.get("mixType", ""), mix_obj.get("title", "")
+    except Exception:
+        return "", ""
+
+
+def _get_tracks_from_mix_page(session: "tidalapi.Session", mix_id: str) -> list[dict]:
+    """
+    Fetch a mix page and return all tracks from its TRACK_LIST / pagedList module.
+    """
+    try:
+        resp = session.request.request(
+            "GET", "pages/mix",
+            params={"mixId": mix_id, "deviceType": "BROWSER"},
+        )
+        body = resp.json()
+        tracks = []
+        for row in body.get("rows", []):
+            for mod in row.get("modules", []):
+                pl = mod.get("pagedList") or {}
+                items = pl.get("items", []) if isinstance(pl, dict) else []
+                for item in items:
+                    t = _parse_tidal_track(item)
+                    if t:
+                        tracks.append(t)
+        return tracks
+    except Exception as exc:
+        print(f"  Warning: could not fetch tracks from mix {mix_id}: {exc}")
+        return []
+
+
 def fetch_tidal_history(
     session: "tidalapi.Session",
     days: int,
     dry_run: bool = False,
 ) -> list[dict]:
     """
-    Fetch Tidal listening history.
+    Fetch Tidal listening history from HISTORY_MONTHLY_MIX mixes.
 
     Returns a list of dicts with keys: artist, track, album, tidal_id, played_at.
-    played_at is a unix UTC int when available, None otherwise.
+    played_at is always None (Tidal does not expose per-play timestamps).
 
     Implementation notes:
-    - Tidal's public/unofficial API does not expose per-play timestamps or counts.
-    - We try several approaches in order of preference:
-        1. HISTORY_MONTHLY_MIX and related history mix types
-        2. user/recent/artists endpoint
-        3. user/tracks (favorites)
-    - If none return data, we return an empty list and log a warning.
+    - Tidal's history mixes live in session.user.favorites.mixes() — the user
+      must have saved them (they appear as "My History" in the app).
+    - Each mix page's MIX_HEADER module has a 'mix.mixType' field that tells us
+      whether it is HISTORY_MONTHLY_MIX, HISTORY_YEARLY_MIX, etc.
+    - Tracks within the mix have no playedAt field (presence-only matching).
+    - We use the current month and the previous month to cover a ~7–14 day window
+      that may span a month boundary.
 
     See docs/tidal_history_spike.md for investigation notes.
     """
@@ -396,78 +441,56 @@ def fetch_tidal_history(
         return []
 
     print("  Fetching Tidal listening history…")
-    tracks = []
 
-    # --- Approach 1: History mixes ---
-    history_mix_types = {
-        "HISTORY_MONTHLY_MIX",
-        "HISTORY_ALLTIME_MIX",
-        "HISTORY_YEARLY_MIX",
-    }
+    # Determine which month labels to look for based on `days` lookback
+    now = datetime.now(timezone.utc)
+    target_months = set()
+    for offset in range(days + 1):
+        d = now - timedelta(days=offset)
+        target_months.add(d.strftime("%B %Y"))   # e.g. "November 2026"
+    print(f"  Looking for history mixes covering: {sorted(target_months)}")
+
+    history_mix_types = {"HISTORY_MONTHLY_MIX", "HISTORY_ALLTIME_MIX"}
+    tracks: list[dict] = []
+    found_mix_ids: list[str] = []
+
+    # Fetch all saved mixes and find history ones
     try:
-        # Try to list all mixes (favorites + home) and find history types
-        all_mixes = []
-        if hasattr(session, "mixes") and callable(session.mixes):
-            all_mixes = session.mixes()
-        elif hasattr(getattr(session, "user", None), "mixes"):
-            all_mixes = session.user.mixes()
-
-        for mix in all_mixes:
-            mt = getattr(mix, "mix_type", None)
-            mt_val = mt.value if mt else str(mt)
-            if mt_val in history_mix_types:
-                print(f"  Found history mix: {getattr(mix, 'id', '?')} ({mt_val})")
-                try:
-                    items = mix.items()
-                    for item in items:
-                        t = _parse_tidal_track(item)
-                        if t:
-                            tracks.append(t)
-                    # Monthly mix is sufficient; stop after first usable history mix
-                    if tracks:
-                        print(f"  Got {len(tracks)} tracks from {mt_val}")
-                        break
-                except Exception as exc:
-                    print(f"  Warning: could not get items for mix: {exc}")
+        fav_mixes = session.user.favorites.mixes()
+        # fav_mixes is a list of tidalapi objects; mixType is NOT populated here —
+        # we must look it up from the mix page (MIX_HEADER module).
+        mix_ids = [getattr(m, "id", None) for m in fav_mixes if getattr(m, "id", None)]
     except Exception as exc:
-        print(f"  Warning: could not list mixes: {exc}")
+        print(f"  Warning: could not list favorite mixes: {exc}")
+        mix_ids = []
 
-    if tracks:
-        return tracks
+    if not mix_ids:
+        print(
+            "  WARNING: No saved mixes found.\n"
+            "  Open the Tidal app, go to My Collection > Mixes,\n"
+            "  and save (heart) your 'My History' mixes to make them accessible."
+        )
+        return []
 
-    # --- Approach 2: user/recent/artists (raw API) ---
-    try:
-        resp = session.request.request("GET", "user/recent/artists")
-        if resp.status_code == 200:
-            body = resp.json()
-            items = body.get("items", body.get("artists", []))
-            # This endpoint returns artists, not tracks — log and skip
-            print(f"  user/recent/artists: {len(items)} artists (no track-level data)")
-    except Exception as exc:
-        print(f"  Warning: user/recent/artists probe failed: {exc}")
-
-    # --- Approach 3: user/mixes/history ---
-    try:
-        resp = session.request.request("GET", "user/mixes/history")
-        if resp.status_code == 200:
-            body = resp.json()
-            items = body.get("items", [])
-            for item in items:
-                t = _parse_tidal_track(item)
-                if t:
-                    tracks.append(t)
-            if tracks:
-                print(f"  Got {len(tracks)} tracks from user/mixes/history")
-                return tracks
-    except Exception as exc:
-        print(f"  Warning: user/mixes/history probe failed: {exc}")
+    for mix_id in mix_ids:
+        mix_type, title = _get_mix_type_from_page(session, mix_id)
+        if mix_type not in history_mix_types:
+            continue
+        if mix_type == "HISTORY_MONTHLY_MIX" and title not in target_months:
+            continue
+        print(f"  Found matching mix: {mix_type} — {title!r}")
+        found_mix_ids.append(mix_id)
+        mix_tracks = _get_tracks_from_mix_page(session, mix_id)
+        tracks.extend(mix_tracks)
+        print(f"    {len(mix_tracks)} tracks from {title!r}")
 
     if not tracks:
         print(
-            "  WARNING: No Tidal history data could be fetched.\n"
-            "  Run scripts/spike_tidal_history.py to investigate.\n"
-            "  Backfill will be skipped this run."
+            "  WARNING: No Tidal history tracks found for the target month(s).\n"
+            "  Make sure you have saved your 'My History' mixes in the Tidal app."
         )
+    else:
+        print(f"  Total Tidal history tracks: {len(tracks)}")
 
     return tracks
 

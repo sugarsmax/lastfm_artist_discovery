@@ -31,7 +31,7 @@ from pathlib import Path
 
 try:
     import tidalapi
-    except ImportError:
+except ImportError:
     print("ERROR: tidalapi is not installed.")
     print("Install it with:  pip install -r requirements.txt")
     sys.exit(1)
@@ -105,273 +105,242 @@ def get_session(token_file: Path, force_reauth: bool = False) -> "tidalapi.Sessi
 
 
 # ---------------------------------------------------------------------------
-# Probe helpers
+# Raw request helper (using tidalapi's internal request object)
 # ---------------------------------------------------------------------------
 
-def _safe_request(session: "tidalapi.Session", method: str, path: str, **kwargs):
-    """Wrapper around session.request; returns (status_code, body_or_error)."""
+def raw_get(session, path: str, params: dict | None = None):
+    """
+    Make a raw GET via tidalapi's session.request.
+    Returns (status_code_or_None, body_dict_or_str, error_str_or_None).
+    """
     try:
-        resp = session.request.request(method, path, **kwargs)
+        resp = session.request.request("GET", path, params=params or {})
         try:
-            return resp.status_code, resp.json()
+            return resp.status_code, resp.json(), None
         except Exception:
-            return resp.status_code, resp.text
+            return resp.status_code, resp.text, None
     except Exception as exc:
-        return None, str(exc)
+        return None, None, str(exc)
 
 
-def probe_endpoint(label: str, session: "tidalapi.Session", method: str, path: str, **kwargs):
-    """Try a raw API path and return a findings dict."""
-    print(f"\n--- Probe: {label} ---")
-    status, body = _safe_request(session, method, path, **kwargs)
-    print(f"  Status: {status}")
+# ---------------------------------------------------------------------------
+# Probes
+# ---------------------------------------------------------------------------
 
-    finding = {
-        "label": label,
-        "path": path,
+def probe_pages_home(session, user_id: int, findings: list) -> list[str]:
+    """
+    Fetch pages/home and print all section types.
+    Returns a list of history mix IDs found.
+    """
+    print("\n=== pages/home ===")
+    status, body, err = raw_get(session, "pages/home", {"deviceType": "BROWSER"})
+    print(f"  Status: {status}  Error: {err}")
+
+    history_mix_ids = []
+    if not isinstance(body, dict):
+        print(f"  Body: {str(body)[:300]}")
+        return history_mix_ids
+
+    # Save full raw response for inspection
+    raw_path = DOCS_DIR / "tidal_home_raw.json"
+    raw_path.write_text(json.dumps(body, indent=2, default=str))
+    print(f"  Full home response saved to {raw_path}")
+
+    # Walk all rows/sections and print their types
+    rows = body.get("rows", body.get("sections", body.get("categories", [])))
+    print(f"  Top-level keys: {list(body.keys())}")
+    print(f"  Row/section count: {len(rows)}")
+
+    history_mix_type_values = {
+        "HISTORY_ALLTIME_MIX", "HISTORY_MONTHLY_MIX", "HISTORY_YEARLY_MIX"
+    }
+
+    for i, row in enumerate(rows):
+        # rows may contain "modules" rather than items directly
+        modules = row.get("modules", row.get("items", [row]))
+        for mod in modules:
+            mod_type = (
+                mod.get("type", "")
+                or mod.get("moduleType", "")
+                or mod.get("mixType", "")
+            )
+            title = (
+                mod.get("title", "")
+                or mod.get("header", {}).get("title", "") if isinstance(mod.get("header"), dict) else ""
+            )
+            print(f"  [{i}] type={mod_type!r:40s} title={str(title)[:50]!r}")
+
+            # Look for history mixes inside items
+            inner_items = mod.get("items", mod.get("pagedList", {}).get("items", []) if isinstance(mod.get("pagedList"), dict) else [])
+            for item in (inner_items or []):
+                item_type = item.get("type", item.get("mixType", ""))
+                item_id = item.get("id", item.get("mixId", ""))
+                if item_type in history_mix_type_values and item_id:
+                    print(f"    ** HISTORY MIX FOUND: id={item_id} type={item_type}")
+                    history_mix_ids.append(item_id)
+                # Also look for items nested one more level (tidalapi pages structure)
+                if isinstance(item.get("item"), dict):
+                    inner = item["item"]
+                    t = inner.get("type", inner.get("mixType", ""))
+                    iid = inner.get("id", inner.get("mixId", ""))
+                    if t in history_mix_type_values and iid:
+                        print(f"    ** HISTORY MIX (nested): id={iid} type={t}")
+                        history_mix_ids.append(iid)
+
+    findings.append({
+        "label": "pages/home",
         "status": status,
         "has_tracks": False,
-        "track_count": 0,
-        "has_timestamps": False,
-        "sample": None,
-        "error": None,
-    }
-
-    if status is None or (isinstance(status, int) and status >= 400):
-        error_msg = body if isinstance(body, str) else json.dumps(body)[:200]
-        print(f"  Error/fail: {error_msg[:200]}")
-        finding["error"] = error_msg[:200]
-        return finding
-
-    # Try to extract tracks
-    if isinstance(body, dict):
-        items = (
-            body.get("items")
-            or body.get("tracks")
-            or body.get("activities")
-            or body.get("entries")
-            or []
-        )
-        if items and isinstance(items, list):
-            finding["has_tracks"] = True
-            finding["track_count"] = len(items)
-            first = items[0] if items else {}
-            finding["sample"] = json.dumps(first, default=str)[:500]
-
-            # Detect timestamp fields
-            ts_keys = {"playedAt", "played_at", "occurredAt", "occurred_at",
-                       "timestamp", "dateAdded", "date", "time"}
-            flat_keys = set(first.keys()) if isinstance(first, dict) else set()
-            # Look inside nested track objects too
-            if "track" in first and isinstance(first["track"], dict):
-                flat_keys |= set(first["track"].keys())
-            ts_found = ts_keys & flat_keys
-            finding["has_timestamps"] = bool(ts_found)
-            if ts_found:
-                print(f"  ** Timestamp field(s) found: {ts_found} **")
-
-            print(f"  Items: {len(items)}")
-            if finding["has_timestamps"]:
-                print(f"  First item (truncated): {finding['sample'][:300]}")
-        else:
-            keys = list(body.keys())[:10] if isinstance(body, dict) else "N/A"
-            print(f"  Response keys: {keys}")
-            finding["sample"] = json.dumps(keys)
-    elif isinstance(body, list):
-        finding["has_tracks"] = True
-        finding["track_count"] = len(body)
-        finding["sample"] = json.dumps(body[0], default=str)[:500] if body else "[]"
-        print(f"  Items (list): {len(body)}")
-    else:
-        print(f"  Unexpected body type: {type(body)}")
-
-    return finding
+        "history_mix_ids": history_mix_ids,
+    })
+    return history_mix_ids
 
 
-def probe_mix_types(session: "tidalapi.Session") -> list[dict]:
-    """Try to find history mix IDs and fetch their contents."""
-    print("\n=== Mix-based History Probes ===")
-    findings = []
-
-    # 1. Get homepage sections — where Tidal embeds the HISTORY_MIXES module
-    status, home = _safe_request(session, "GET", "pages/home", params={"deviceType": "BROWSER"})
-    print(f"  pages/home status: {status}")
-    history_mix_ids = []
-    if isinstance(home, dict):
-        for section in home.get("rows", []) + home.get("sections", []) + home.get("categories", []):
-            sec_type = section.get("type", "") or section.get("moduleType", "")
-            if "HISTORY" in sec_type.upper() or "RECENT" in sec_type.upper():
-                print(f"  Found history section: {sec_type}")
-                for item in section.get("items", []):
-                    if isinstance(item, dict) and item.get("id"):
-                        history_mix_ids.append(item["id"])
-
-    # 2. User home page (sometimes different structure)
-    status2, user_home = _safe_request(session, "GET", "user/home/sections")
-    print(f"  user/home/sections status: {status2}")
-    if isinstance(user_home, dict):
-        for section in user_home.get("sections", user_home.get("items", [])):
-            sec_type = section.get("type", "") or section.get("moduleType", "")
-            if "HISTORY" in sec_type.upper() or "RECENT" in sec_type.upper():
-                print(f"  Found in user/home: {sec_type}")
-
-    # 3. Try user/mixes/history directly
-    f = probe_endpoint("user/mixes/history", session, "GET", "user/mixes/history")
-    findings.append(f)
-
-    # 4. If we found mix IDs in home, probe them
-    for mix_id in history_mix_ids[:2]:
-        f = probe_endpoint(
-            f"mix/{mix_id}",
-            session,
-            "GET",
-            "pages/mix",
-            params={"mixId": mix_id, "deviceType": "BROWSER"},
-        )
-        findings.append(f)
-
-    # 5. Try tidalapi's high-level Mix interface for known history mix types
-    history_mix_type_values = [
-        "HISTORY_ALLTIME_MIX",
-        "HISTORY_MONTHLY_MIX",
-        "HISTORY_YEARLY_MIX",
-    ]
-    # Try to get a list of all mixes to find one of these types
-    status3, mixes_data = _safe_request(
-        session,
-        "GET",
-        "v2/my-collection/mixes",
-        params={"limit": 50, "deviceType": "BROWSER"},
+def probe_mix(session, mix_id: str, label: str, findings: list) -> bool:
+    """Fetch a mix by ID and print its tracks. Returns True if tracks found."""
+    print(f"\n=== Mix: {label} (id={mix_id}) ===")
+    status, body, err = raw_get(
+        session, "pages/mix",
+        {"mixId": mix_id, "deviceType": "BROWSER"}
     )
-    print(f"\n  v2/my-collection/mixes status: {status3}")
-    if isinstance(mixes_data, dict):
-        mix_items = mixes_data.get("data", mixes_data.get("items", []))
-        history_mixes = [
-            m for m in (mix_items or [])
-            if isinstance(m, dict)
-            and m.get("mixType", m.get("type", "")) in history_mix_type_values
-        ]
-        print(f"  Found {len(history_mixes)} history mixes in v2/my-collection/mixes")
-        for hm in history_mixes[:2]:
-            mix_id = hm.get("id")
-            mix_type = hm.get("mixType", hm.get("type"))
-            if mix_id:
-                f = probe_endpoint(
-                    f"mix:{mix_type}:{mix_id}",
-                    session,
-                    "GET",
-                    "pages/mix",
-                    params={"mixId": mix_id, "deviceType": "BROWSER"},
-                )
-                findings.append(f)
+    print(f"  Status: {status}  Error: {err}")
+    if not isinstance(body, dict):
+        return False
 
-    # 6. Try tidalapi Session.mixes() via raw API if above didn't work
-    # (Some versions expose GET v2/mixes or similar)
-    for path, params in [
-        ("v2/mixes", {"limit": 50, "deviceType": "BROWSER"}),
-        ("v2/my-collection/mixes/history", {}),
-        ("mixes/history", {}),
-    ]:
-        f = probe_endpoint(path, session, "GET", path, params=params)
-        findings.append(f)
+    # Save for inspection
+    (DOCS_DIR / f"tidal_mix_{mix_id[:8]}.json").write_text(
+        json.dumps(body, indent=2, default=str)
+    )
 
-    return findings
+    # Dig for tracks
+    tracks = []
+    for section in body.get("rows", body.get("sections", body.get("categories", []))):
+        for mod in section.get("modules", section.get("items", [section])):
+            page_list = mod.get("pagedList", {}) if isinstance(mod.get("pagedList"), dict) else {}
+            items = page_list.get("items", mod.get("items", []))
+            for item in (items or []):
+                track = item.get("item", item)  # sometimes nested
+                artist_data = track.get("artist", track.get("artists", [{}]))
+                if isinstance(artist_data, list):
+                    artist = artist_data[0].get("name", "") if artist_data else ""
+                else:
+                    artist = artist_data.get("name", "")
+                title = track.get("title", track.get("name", ""))
+                played_at = item.get("playedAt") or item.get("played_at") or track.get("playedAt")
+                if title:
+                    tracks.append({
+                        "artist": artist,
+                        "track": title,
+                        "played_at": played_at,
+                    })
 
+    has_ts = any(t["played_at"] for t in tracks)
+    print(f"  Tracks found: {len(tracks)}  Has timestamps: {has_ts}")
+    for t in tracks[:5]:
+        print(f"    {t['artist']} – {t['track']}  (played_at={t['played_at']})")
 
-def probe_recent_endpoints(session: "tidalapi.Session") -> list[dict]:
-    """Probe REST endpoints that might expose recently played tracks."""
-    print("\n=== Recent/Feed Endpoint Probes ===")
-    probes = [
-        ("user/recent/artists", "GET", "user/recent/artists", {}),
-        ("user/tracks", "GET", "user/tracks", {"limit": 20}),
-        ("v2/feed/activities", "GET", "v2/feed/activities", {}),
-        ("user/home/sections:HISTORY", "GET", "user/home/sections", {}),
-        (
-            "v2/my-history",
-            "GET",
-            "v2/my-history",
-            {"limit": 50, "deviceType": "BROWSER"},
-        ),
-        ("user/module/HISTORY_MIXES", "GET", "user/module/HISTORY_MIXES", {}),
-        (
-            "v2/recently-played",
-            "GET",
-            "v2/recently-played",
-            {"limit": 50},
-        ),
-    ]
-    return [
-        probe_endpoint(label, session, method, path, params=params)
-        for label, method, path, params in probes
-    ]
+    findings.append({
+        "label": label,
+        "mix_id": mix_id,
+        "status": status,
+        "has_tracks": bool(tracks),
+        "track_count": len(tracks),
+        "has_timestamps": has_ts,
+        "sample_tracks": tracks[:3],
+    })
+    return bool(tracks)
 
 
-def probe_tidalapi_library(session: "tidalapi.Session") -> dict:
-    """Use tidalapi's high-level objects to get history mixes."""
-    print("\n=== tidalapi Library Probes ===")
-    result = {
-        "label": "tidalapi_high_level",
-        "has_tracks": False,
-        "track_count": 0,
-        "has_timestamps": False,
-        "tracks": [],
-        "error": None,
+def probe_tidalapi_mixes(session, findings: list):
+    """Use tidalapi high-level API to list all mixes and find history ones."""
+    print("\n=== tidalapi high-level mix list ===")
+    history_mix_type_values = {
+        "HISTORY_ALLTIME_MIX", "HISTORY_MONTHLY_MIX", "HISTORY_YEARLY_MIX"
     }
+    history_ids = []
 
+    # Try session.mixes() — returns Page in 0.9.0, need to iterate
     try:
-        # tidalapi's session.mix(...) requires knowing the mix_id.
-        # Try fetching the user's mixes and filtering by type.
-        user = session.user
-        print(f"  User ID: {user.id if hasattr(user, 'id') else 'unknown'}")
-
-        # Attempt to list all mixes via the high-level API
+        mixes_page = session.mixes()
+        print(f"  session.mixes() type: {type(mixes_page).__name__}")
+        # Page object — iterate directly or via .items / .get_next
         all_mixes = []
-        if hasattr(session, "mixes"):
-            all_mixes = session.mixes()
-        elif hasattr(user, "mixes"):
-            all_mixes = user.mixes()
-        print(f"  session.mixes() / user.mixes() returned {len(all_mixes)} mixes")
-
-        history_types = {
-            tidalapi.mix.MixType.history_alltime,
-            tidalapi.mix.MixType.history_monthly,
-            tidalapi.mix.MixType.history_yearly,
-        }
+        if hasattr(mixes_page, "__iter__"):
+            for item in mixes_page:
+                all_mixes.append(item)
+        elif hasattr(mixes_page, "items"):
+            all_mixes = mixes_page.items
+        print(f"  Mixes from session: {len(all_mixes)}")
         for m in all_mixes:
-            mt = getattr(m, "mix_type", None)
-            if mt in history_types:
-                print(f"  Found history mix: {m.id} type={mt}")
-                try:
-                    items = m.items()
-                    result["has_tracks"] = True
-                    result["track_count"] += len(items)
-                    for t in items[:3]:
-                        artist = t.artist.name if hasattr(t, "artist") else "?"
-                        track_name = t.name if hasattr(t, "name") else "?"
-                        album = t.album.name if hasattr(t, "album") and t.album else ""
-                        tidal_id = t.id if hasattr(t, "id") else ""
-                        # Check for timestamp
-                        played_at = getattr(t, "played_at", None) or getattr(t, "date_added", None)
-                        if played_at:
-                            result["has_timestamps"] = True
-                        result["tracks"].append({
-                            "artist": artist,
-                            "track": track_name,
-                            "album": album,
-                            "tidal_id": str(tidal_id),
-                            "played_at": str(played_at) if played_at else None,
-                        })
-                        print(f"    Track: {artist} – {track_name}  (played_at={played_at})")
-                except Exception as exc:
-                    print(f"  Failed to fetch items for mix {m.id}: {exc}")
-
+            mt_val = getattr(getattr(m, "mix_type", None), "value", str(getattr(m, "mix_type", "")))
+            mid = getattr(m, "id", "?")
+            title = getattr(m, "title", "?")
+            print(f"    id={mid}  type={mt_val!r:35s}  title={title!r}")
+            if mt_val in history_mix_type_values:
+                print(f"    ** HISTORY MIX: {mid}")
+                history_ids.append(mid)
     except Exception as exc:
-        import traceback
-        result["error"] = str(exc)
-        print(f"  tidalapi high-level probe error: {exc}")
-        traceback.print_exc()
+        print(f"  session.mixes() failed: {exc}")
 
-    return result
+    # Try user.favorites.mixes()
+    try:
+        fav_mixes_page = session.user.favorites.mixes()
+        print(f"\n  session.user.favorites.mixes() type: {type(fav_mixes_page).__name__}")
+        fav_mixes = []
+        if hasattr(fav_mixes_page, "__iter__"):
+            for item in fav_mixes_page:
+                fav_mixes.append(item)
+        elif hasattr(fav_mixes_page, "items"):
+            fav_mixes = fav_mixes_page.items
+        elif isinstance(fav_mixes_page, list):
+            fav_mixes = fav_mixes_page
+        print(f"  Fav mixes count: {len(fav_mixes)}")
+        for m in fav_mixes:
+            mt_val = getattr(getattr(m, "mix_type", None), "value", str(getattr(m, "mix_type", "")))
+            mid = getattr(m, "id", "?")
+            print(f"    id={mid}  type={mt_val!r}")
+            if mt_val in history_mix_type_values:
+                history_ids.append(mid)
+    except Exception as exc:
+        print(f"  user.favorites.mixes() failed: {exc}")
+
+    findings.append({
+        "label": "tidalapi_mix_list",
+        "history_mix_ids": history_ids,
+    })
+    return history_ids
+
+
+def probe_user_paths(session, user_id: int, findings: list):
+    """Try user-ID-based REST paths that tidalapi might expose."""
+    print("\n=== User-ID-based REST paths ===")
+    paths = [
+        (f"users/{user_id}/recent/artists",   {}),
+        (f"users/{user_id}/recent/tracks",    {}),
+        (f"users/{user_id}/mixes/history",    {}),
+        ("v2/my-collection/mixes",            {"limit": 50}),
+        (f"users/{user_id}/library/tracks",   {"limit": 20}),
+    ]
+    for path, params in paths:
+        status, body, err = raw_get(session, path, params)
+        if status == 200 and isinstance(body, dict):
+            items = body.get("items", body.get("tracks", body.get("data", [])))
+            print(f"  {path}: 200  items={len(items) if isinstance(items, list) else '?'}")
+            if isinstance(items, list) and items:
+                first = items[0]
+                ts = first.get("playedAt") or first.get("played_at") or first.get("dateAdded")
+                track = first.get("track", first) if isinstance(first.get("track"), dict) else first
+                title = track.get("title", track.get("name", ""))
+                print(f"    sample: {title!r}  ts={ts}")
+                findings.append({
+                    "label": path,
+                    "status": 200,
+                    "has_tracks": True,
+                    "track_count": len(items),
+                    "has_timestamps": bool(ts),
+                })
+        else:
+            print(f"  {path}: status={status}  err={str(err)[:60]}")
 
 
 # ---------------------------------------------------------------------------
@@ -408,21 +377,33 @@ def main():
     print("\n[1] Authenticating with Tidal…")
     session = get_session(args.token_file, force_reauth=args.reauth)
 
-    print(f"\n[2] Logged in. User: {getattr(getattr(session, 'user', None), 'id', '?')}")
+    user_id = session.user.id if hasattr(session.user, "id") else None
+    print(f"\n[2] Logged in. User ID: {user_id}")
 
-    # Run all probes
     findings = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "tidalapi_version": getattr(tidalapi, "__version__", "unknown"),
+        "user_id": user_id,
         "probes": [],
     }
 
-    findings["probes"] += probe_mix_types(session)
-    findings["probes"] += probe_recent_endpoints(session)
-    high_level = probe_tidalapi_library(session)
-    findings["probes"].append(high_level)
+    # --- Step 1: pages/home → find history mix IDs ---
+    home_mix_ids = probe_pages_home(session, user_id, findings["probes"])
 
-    # Summarise
+    # --- Step 2: tidalapi high-level mix list ---
+    lib_mix_ids = probe_tidalapi_mixes(session, findings["probes"])
+
+    # --- Step 3: probe any history mixes found ---
+    all_history_ids = list(dict.fromkeys(home_mix_ids + lib_mix_ids))  # dedup preserving order
+    if all_history_ids:
+        print(f"\n[3] Fetching {len(all_history_ids)} history mix(es)…")
+        for mid in all_history_ids[:3]:
+            probe_mix(session, mid, f"history_mix:{mid[:8]}", findings["probes"])
+    else:
+        print("\n[3] No history mix IDs found — trying user-ID REST paths…")
+        probe_user_paths(session, user_id, findings["probes"])
+
+    # --- Summary ---
     print("\n" + "=" * 60)
     print("SUMMARY")
     print("=" * 60)
@@ -430,27 +411,26 @@ def main():
     timestamped = [p for p in successful if p.get("has_timestamps")]
 
     if not successful:
-        print("RESULT: No endpoint returned tracks. Tidal history is not accessible.")
-        print("        The main script will need to use a fallback strategy.")
+        print("RESULT: No track data returned by any endpoint.")
+        print("        Presence-only matching will be used (tracks in Tidal history,")
+        print("        absent from Last.fm for the period).")
         findings["verdict"] = "no_history_available"
     elif not timestamped:
         print(f"RESULT: {len(successful)} endpoint(s) returned tracks WITHOUT per-play timestamps.")
         for p in successful:
-            print(f"  - {p['label']}: {p['track_count']} tracks")
-        print("  Matching will be presence-only (1 backfill per missing track).")
+            print(f"  - {p['label']}: {p.get('track_count', 0)} tracks")
         findings["verdict"] = "presence_only"
         findings["recommended_endpoint"] = successful[0]["label"]
     else:
         print(f"RESULT: {len(timestamped)} endpoint(s) returned tracks WITH timestamps!")
         for p in timestamped:
-            print(f"  - {p['label']}: {p['track_count']} tracks  ** HAS TIMESTAMPS **")
+            print(f"  - {p['label']}: {p.get('track_count', 0)} tracks  ** HAS TIMESTAMPS **")
         findings["verdict"] = "timestamps_available"
         findings["recommended_endpoint"] = timestamped[0]["label"]
 
-    # Save findings
     args.findings_file.write_text(json.dumps(findings, indent=2, default=str))
     print(f"\nFindings written to {args.findings_file}")
-    print("Review docs/tidal_history_spike.md and update with actual results.")
+    print("Full home page dump at docs/tidal_home_raw.json (if home returned 200).")
 
 
 if __name__ == "__main__":
