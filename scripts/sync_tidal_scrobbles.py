@@ -442,7 +442,11 @@ def fetch_tidal_history(
 
     print("  Fetching Tidal listening history…")
 
-    # Determine which month labels to look for based on `days` lookback
+    # Determine which month labels to look for based on `days` lookback.
+    # Tidal only creates a monthly mix after the month ends, so the current
+    # calendar month will never have a mix until it's complete.  We therefore
+    # build a preferred set AND collect all HISTORY_MONTHLY_MIX mixes so we
+    # can fall back to the most recent available one.
     now = datetime.now(timezone.utc)
     target_months = set()
     for offset in range(days + 1):
@@ -453,6 +457,9 @@ def fetch_tidal_history(
     history_mix_types = {"HISTORY_MONTHLY_MIX", "HISTORY_ALLTIME_MIX"}
     tracks: list[dict] = []
     found_mix_ids: list[str] = []
+
+    # Collect ALL monthly history mixes so we can fall back if needed
+    all_monthly_mixes: list[tuple[str, str]] = []  # (mix_id, title)
 
     # Fetch all saved mixes and find history ones
     try:
@@ -476,6 +483,8 @@ def fetch_tidal_history(
         mix_type, title = _get_mix_type_from_page(session, mix_id)
         if mix_type not in history_mix_types:
             continue
+        if mix_type == "HISTORY_MONTHLY_MIX":
+            all_monthly_mixes.append((mix_id, title))
         if mix_type == "HISTORY_MONTHLY_MIX" and title not in target_months:
             continue
         print(f"  Found matching mix: {mix_type} — {title!r}")
@@ -484,9 +493,30 @@ def fetch_tidal_history(
         tracks.extend(mix_tracks)
         print(f"    {len(mix_tracks)} tracks from {title!r}")
 
+    # Fall back: if no mix matched the target window (e.g. current month hasn't
+    # ended yet so Tidal hasn't generated it), use the most recently available
+    # monthly mix.  Title format is "Month YYYY" so lexicographic sort works.
+    if not tracks and all_monthly_mixes:
+        # Sort chronologically by parsed date, not alphabetically
+        def _month_sort_key(item: tuple[str, str]) -> datetime:
+            try:
+                return datetime.strptime(item[1], "%B %Y")
+            except ValueError:
+                return datetime.min
+
+        all_monthly_mixes.sort(key=_month_sort_key, reverse=True)
+        fallback_id, fallback_title = all_monthly_mixes[0]
+        print(
+            f"  No mix found for target months. Falling back to most recent: "
+            f"{fallback_title!r}"
+        )
+        mix_tracks = _get_tracks_from_mix_page(session, fallback_id)
+        tracks.extend(mix_tracks)
+        print(f"    {len(mix_tracks)} tracks from {fallback_title!r} (fallback)")
+
     if not tracks:
         print(
-            "  WARNING: No Tidal history tracks found for the target month(s).\n"
+            "  WARNING: No Tidal history tracks found.\n"
             "  Make sure you have saved your 'My History' mixes in the Tidal app."
         )
     else:
