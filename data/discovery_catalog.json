@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "last_updated": "2026-12-22T00:10:00.565953-08:00",
+    "last_updated": "2026-12-23T00:00:00.527659-08:00",
     "username": "sugarsmax",
-    "total_discoveries": 741,
+    "total_discoveries": 743,
     "total_graduated": 45
   },
   "catalog": {
@@ -6692,7 +6692,7 @@
     "dj kool": {
       "artist": "DJ Kool",
       "first_discovered": "09 Nov 2026, 16:59",
-      "last_listened": "11 Dec 2026, 16:23",
+      "last_listened": "22 Dec 2026, 14:22",
       "track": "Let Me Clear My Throat (Old School Reunion Remix '96)",
       "album": "Let Me Clear My Throat",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/DJ%20Kool",
@@ -6762,7 +6762,7 @@
     "black sheep": {
       "artist": "Black Sheep",
       "first_discovered": "11 Nov 2026, 14:58",
-      "last_listened": "11 Nov 2026, 14:58",
+      "last_listened": "22 Dec 2026, 15:58",
       "track": "Strobelite Honey",
       "album": "A Wolf In Sheep's Clothing",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Black%20Sheep",
@@ -6812,7 +6812,7 @@
     "ricky force": {
       "artist": "Ricky Force",
       "first_discovered": "12 Nov 2026, 17:17",
-      "last_listened": "11 Dec 2026, 18:04",
+      "last_listened": "21 Dec 2026, 22:22",
       "track": "Firehouse Skank",
       "album": "Neuroplasticity EP",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Ricky%20Force",
@@ -6822,7 +6822,7 @@
     "wagz": {
       "artist": "Wagz",
       "first_discovered": "12 Nov 2026, 17:11",
-      "last_listened": "12 Nov 2026, 17:11",
+      "last_listened": "21 Dec 2026, 23:10",
       "track": "Drifted",
       "album": "Magnetize EP",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Wagz",
@@ -6832,11 +6832,11 @@
     "magenta": {
       "artist": "Magenta",
       "first_discovered": "12 Nov 2026, 17:02",
-      "last_listened": "11 Dec 2026, 17:41",
-      "track": "Horror Show",
+      "last_listened": "21 Dec 2026, 23:58",
+      "track": "360 Kickflip",
       "album": "360 Kickflip EP",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta",
-      "track_url": "https://www.last.fm/music/Magenta/_/Horror+Show",
+      "track_url": "https://www.last.fm/music/Magenta/_/360+Kickflip",
       "graduated": false
     },
     "dynamite mc": {
@@ -7132,7 +7132,7 @@
     "enoue": {
       "artist": "Enoue",
       "first_discovered": "11 Dec 2026, 17:57",
-      "last_listened": "11 Dec 2026, 17:57",
+      "last_listened": "21 Dec 2026, 20:46",
       "track": "Reload the Gun",
       "album": "Hello Moto! (Edition)",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Enoue",
@@ -7307,6 +7307,26 @@
       "album": "GET ON BOARD",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Taj%20Mahal%2C%20Ry%20Cooder",
       "track_url": "https://www.last.fm/music/Taj+Mahal%2C+Ry+Cooder/_/My+Baby+Done+Changed+the+Lock+on+the+Door",
+      "graduated": false
+    },
+    "cøntra": {
+      "artist": "CØNTRA",
+      "first_discovered": "22 Dec 2026, 10:22",
+      "last_listened": "22 Dec 2026, 10:22",
+      "track": "Evoke",
+      "album": "What I Can Do",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/C%C3%98NTRA",
+      "track_url": "https://www.last.fm/music/C%C3%98NTRA/_/Evoke",
+      "graduated": false
+    },
+    "nymfo": {
+      "artist": "Nymfo",
+      "first_discovered": "22 Dec 2026, 00:46",
+      "last_listened": "22 Dec 2026, 00:46",
+      "track": "Soul Food",
+      "album": "Soul Food (Nymfo Remix)",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Nymfo",
+      "track_url": "https://www.last.fm/music/Nymfo/_/Soul+Food",
       "graduated": false
     }
   }

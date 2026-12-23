@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "last_updated": "2026-12-22T00:10:02.104150-08:00",
+    "last_updated": "2026-12-23T00:00:02.385415-08:00",
     "username": "sugarsmax",
-    "total_artists": 696
+    "total_artists": 698
   },
   "artists": {
     "rjd2, supastition": {
@@ -5722,7 +5722,7 @@
       "recent_track": "Let Me Clear My Throat (Old School Reunion Remix '96)",
       "recent_track_url": "https://www.last.fm/music/DJ+Kool/_/Let+Me+Clear+My+Throat+%28Old+School+Reunion+Remix+'96%29",
       "first_discovered": "09 Nov 2026, 16:59",
-      "last_seen": "11 Dec 2026, 16:23",
+      "last_seen": "22 Dec 2026, 14:22",
       "top_tracks": []
     },
     "k7": {
@@ -5785,7 +5785,7 @@
       "recent_track": "Strobelite Honey",
       "recent_track_url": "https://www.last.fm/music/Black+Sheep/_/Strobelite+Honey",
       "first_discovered": "11 Nov 2026, 14:58",
-      "last_seen": "11 Nov 2026, 14:58",
+      "last_seen": "22 Dec 2026, 15:58",
       "top_tracks": []
     },
     "morrow": {
@@ -5830,7 +5830,7 @@
       "recent_track": "Firehouse Skank",
       "recent_track_url": "https://www.last.fm/music/Ricky+Force/_/Firehouse+Skank",
       "first_discovered": "12 Nov 2026, 17:17",
-      "last_seen": "11 Dec 2026, 18:04",
+      "last_seen": "21 Dec 2026, 22:22",
       "top_tracks": []
     },
     "wagz": {
@@ -5839,16 +5839,16 @@
       "recent_track": "Drifted",
       "recent_track_url": "https://www.last.fm/music/Wagz/_/Drifted",
       "first_discovered": "12 Nov 2026, 17:11",
-      "last_seen": "12 Nov 2026, 17:11",
+      "last_seen": "21 Dec 2026, 23:10",
       "top_tracks": []
     },
     "magenta": {
       "artist": "Magenta",
       "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Magenta",
-      "recent_track": "Horror Show",
-      "recent_track_url": "https://www.last.fm/music/Magenta/_/Horror+Show",
+      "recent_track": "360 Kickflip",
+      "recent_track_url": "https://www.last.fm/music/Magenta/_/360+Kickflip",
       "first_discovered": "12 Nov 2026, 17:02",
-      "last_seen": "11 Dec 2026, 17:41",
+      "last_seen": "21 Dec 2026, 23:58",
       "top_tracks": []
     },
     "dynamite mc": {
@@ -6118,7 +6118,7 @@
       "recent_track": "Reload the Gun",
       "recent_track_url": "https://www.last.fm/music/Enoue/_/Reload+the+Gun",
       "first_discovered": "11 Dec 2026, 17:57",
-      "last_seen": "11 Dec 2026, 17:57",
+      "last_seen": "21 Dec 2026, 20:46",
       "top_tracks": []
     },
     "smilk": {
@@ -6272,6 +6272,24 @@
       "recent_track_url": "https://www.last.fm/music/Taj+Mahal%2C+Ry+Cooder/_/My+Baby+Done+Changed+the+Lock+on+the+Door",
       "first_discovered": "21 Dec 2026, 15:22",
       "last_seen": "21 Dec 2026, 15:22",
+      "top_tracks": []
+    },
+    "cøntra": {
+      "artist": "CØNTRA",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/C%C3%98NTRA",
+      "recent_track": "Evoke",
+      "recent_track_url": "https://www.last.fm/music/C%C3%98NTRA/_/Evoke",
+      "first_discovered": "22 Dec 2026, 10:22",
+      "last_seen": "22 Dec 2026, 10:22",
+      "top_tracks": []
+    },
+    "nymfo": {
+      "artist": "Nymfo",
+      "artist_url": "https://www.last.fm/user/sugarsmax/library/music/Nymfo",
+      "recent_track": "Soul Food",
+      "recent_track_url": "https://www.last.fm/music/Nymfo/_/Soul+Food",
+      "first_discovered": "22 Dec 2026, 00:46",
+      "last_seen": "22 Dec 2026, 00:46",
       "top_tracks": []
     }
   }
