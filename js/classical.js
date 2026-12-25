@@ -264,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const lastDateStr = (item.last_listened || "").replace(" 2026", "");
       const firstDateStr = (item.first_discovered || "").replace(" 2026", "");
+      const tidalSearchUrl = `https://tidal.com/search?q=${encodeURIComponent(item.artist + " " + item.track)}`;
 
       return `
         <div class="card ${performerIsComposer ? "card-composer-match" : ""}">
@@ -281,6 +282,10 @@ document.addEventListener("DOMContentLoaded", () => {
               <span class="track-label">Detected Composer(s)</span>
               <div class="composer-pills">${composerPills}</div>
             </div>
+          </div>
+          <div class="card-actions">
+            <a href="${item.artist_url}" target="_blank" class="btn btn-lastfm">Last.fm</a>
+            <a href="${tidalSearchUrl}" target="_blank" class="btn btn-tidal">Tidal</a>
           </div>
           <div class="meta-info">
             <div class="meta-row">
